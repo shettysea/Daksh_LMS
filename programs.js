@@ -6,6 +6,11 @@ LMS.program({
   blurb: 'Learn to collect, clean, analyse and present media data using Excel and Google Sheets. Five modules from first principles to a guided project.',
   level: 'Beginner friendly'
 });
+LMS.program({
+  id: 'fma', group: 'Business and finance analytics', title: 'Finance and Marketing Analytics',
+  blurb: 'M.Sc. AI and Business Analytics. Customer intelligence, segmentation, pricing, marketing mix and recommender systems, with Indian brand examples and Python practicals.',
+  level: 'Postgraduate'
+});
 LMS.program({ id: 'peg', soon: true, group: 'Foundation programmes', title: 'Prompt Engineering and Generative AI',
   blurb: 'Use AI tools for study, content creation and career building. Finish with an AI-built resume, a LinkedIn profile and a no-code chatbot.' });
 LMS.program({ id: 'sql', soon: true, group: 'Foundation programmes', title: 'SQL for Data Analytics',
