@@ -1,0 +1,30 @@
+LMS.lesson('m3', {
+  id: 'p7', minutes: 60,
+  title: 'Practicals: charts, dashboard and a data-based media story',
+  intro: 'Three practicals that are examined: charts from a dataset, a simple dashboard, and a short data-based media story.',
+  sections: [
+    { title: 'Practical 1: charts from a dataset', blocks: [
+      { t: 'datasets', title: 'Dataset for Module 3 practicals', sets: [{ name: 'Weekly channel data', note: 'Clean sample data for a regional news and entertainment channel group.', csv: 'week,platform,format,spend,reach,views,likes,comments,shares\nW1,Instagram,Reel,4000,52000,38000,3100,240,610\nW1,YouTube,Short,5000,64000,59000,3900,310,450\nW1,Facebook,Video,3000,21000,15000,620,90,120\nW2,Instagram,Reel,4500,58000,44000,3600,270,700\nW2,YouTube,Short,5000,71000,65000,4300,350,520\nW2,Facebook,Video,3000,19000,14000,540,70,100\nW3,Instagram,Reel,5000,66000,51000,4100,310,830\nW3,YouTube,Short,5500,78000,72000,4800,390,600\nW3,Facebook,Video,2500,17500,12500,470,60,85\nW4,Instagram,Reel,5500,73000,56000,4600,350,940\nW4,YouTube,Short,6000,90000,83000,5600,430,720\nW4,Facebook,Video,2500,16000,11000,430,55,70' }] },
+      { t: 'html', html: '<p>Build these five charts in Excel or Sheets from the data above (use a pivot table where needed). For each, write the headline title.</p>' + LMS.ol(['<b>Compare:</b> total reach by platform (sorted bar).', '<b>Trend:</b> total reach by week (line).', '<b>Relationship:</b> spend against reach (scatter) and the correlation.', '<b>Composition:</b> share of views by platform (stacked or 100% bar).', '<b>Rate:</b> engagement rate by platform (bar, in percent, with the denominator named).']) },
+      { t: 'chartLab', title: 'Check your charts', help: 'Use this to compare against your own work. Try X = week, Y = reach, line, summarise Total.', csv: 'week,platform,format,spend,reach,views,likes,comments,shares\nW1,Instagram,Reel,4000,52000,38000,3100,240,610\nW1,YouTube,Short,5000,64000,59000,3900,310,450\nW1,Facebook,Video,3000,21000,15000,620,90,120\nW2,Instagram,Reel,4500,58000,44000,3600,270,700\nW2,YouTube,Short,5000,71000,65000,4300,350,520\nW2,Facebook,Video,3000,19000,14000,540,70,100\nW3,Instagram,Reel,5000,66000,51000,4100,310,830\nW3,YouTube,Short,5500,78000,72000,4800,390,600\nW3,Facebook,Video,2500,17500,12500,470,60,85\nW4,Instagram,Reel,5500,73000,56000,4600,350,940\nW4,YouTube,Short,6000,90000,83000,5600,430,720\nW4,Facebook,Video,2500,16000,11000,430,55,70', type: 'line', x: 'week', y: 'reach' }
+    ] },
+    { title: 'Practical 2: a simple dashboard', blocks: [
+      { t: 'html', html: '<p>Build a one-page dashboard from the same data in Excel (or Power BI or Tableau Public).</p>' + LMS.tbl(['Requirement', 'Detail'], [['Audience and decision', 'Written in one line on the sheet: "For the social media head, to decide next month\'s budget split"'], ['KPI cards (4)', 'Total reach, engagement rate, cost per 1,000 reach (spend / reach x 1000), best platform'], ['Charts (3)', 'Reach trend by week, reach by platform, spend against reach'], ['Interaction', 'A platform slicer'], ['Polish', 'No gridlines, one accent colour, titles as findings, "Data as of" line']]) },
+      { t: 'calc', title: 'KPI check: cost per 1,000 reach', help: 'Use the totals from your pivot to check your KPI card.', fields: [{ id: 'spend', label: 'Total spend', value: 52500 }, { id: 'reach', label: 'Total reach', value: 625500 }, { id: 'inter', label: 'Total interactions (likes + comments + shares)', value: 33710 }],
+        outputs: [{ label: 'Cost per 1,000 reach', fn: function (v) { return v.reach ? v.spend / v.reach * 1000 : 0; }, fmt: 'inr' }, { label: 'Engagement rate by reach', fn: function (v) { return v.reach ? v.inter / v.reach : 0; }, fmt: 'pct' }],
+        takeaway: 'Check these against your KPI cards. If yours differ, look for text numbers or rows left out.' },
+      { t: 'checklist', id: 'm3p7-dash', title: 'Dashboard check', items: ['Audience and decision stated', '4 KPI cards correct', '3 charts with finding titles', 'Slicer works on all charts', 'Colour used with purpose', 'Readable at phone size', 'Source and data date shown'] }
+    ] },
+    { title: 'Practical 3: a short data-based media story', blocks: [
+      { t: 'html', html: '<p>Write a <b>200 to 300 word data story</b> using the six beats from lesson 6, from the dataset above or from your own. Add one chart. Then convert it into a <b>5-slide Instagram carousel plan</b> (slide 1 hook, slides 2 to 4 one chart each, slide 5 takeaway).</p>' + LMS.tbl(['Marks guide', 'What earns it'], [['Insight', 'A real pattern with numbers, not a description of the chart'], ['Structure', 'Hook, evidence, action, limits'], ['Chart quality', 'Right chart, honest axis, finding title'], ['Writing', 'Short sentences, no jargon, one idea per slide'], ['Ethics', 'Source, period and sample size stated']]) },
+      { t: 'notepad', id: 'm3p7-log', title: 'Log book entry', help: 'Saved in this browser.', placeholder: 'Practical, tool, findings, problems', text: 'Date:\nPractical:\nTool used:\nWhat I built:\nHeadline finding (with numbers):\nDesign choices I made and why:\nProblems and fixes:\nNext step:' },
+      { t: 'quiz', id: 'm3p7-quiz', title: 'Module 3 practice test', questions: [
+        { q: 'Which chart for "does spend drive reach?"', options: ['Pie', 'Scatter', 'Funnel', 'Map'], answer: 1, why: 'Two numbers, relationship.' },
+        { type: 'num', q: 'Spend 6,000 and reach 90,000. Cost per 1,000 reach?', answer: 66.67, tol: 0.05, why: '6000 / 90000 x 1000.' },
+        { q: 'Best title for a chart:', options: ['Reach', 'Weekly reach', 'Reach grew 40% in four weeks', 'Figure 1'], answer: 2, why: 'States the finding.' },
+        { q: 'A choropleth of raw viewer counts mostly shows:', options: ['Where the strongest audiences are', 'Where people live', 'Preferences', 'Quality'], answer: 1, why: 'Use rates.' },
+        { q: 'A dashboard should be tested by:', options: ['Adding more charts', 'Showing it to a real user for ten seconds', 'Colour changes', 'Printing'], answer: 1, why: 'The test is whether the point lands.' }
+      ] }
+    ] }
+  ]
+});

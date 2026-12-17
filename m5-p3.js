@@ -1,0 +1,41 @@
+LMS.lesson('m5', {
+  id: 'p3', minutes: 70,
+  title: 'Guided lab B: visualise and interpret (revision of Modules 3 and 4)',
+  intro: 'A second guided exercise: turn campaign and audience data into charts, a KPI set, a sentiment read and a recommendation.',
+  sections: [
+    { title: 'The brief', blocks: [
+      { t: 'html', html: '<p><b>Scenario.</b> You work for a sports league\'s digital team. The marketing head asks: <i>"Which platform gave us the best return during the opening month, how did fans feel, and what should we do next month?"</i> You have performance data and a sample of fan comments.</p>' },
+      { t: 'datasets', title: 'Lab B data', sets: [
+        { name: 'Opening month performance', note: 'Clean data.', csv: 'week,platform,spend,impressions,reach,clicks,video_views,engagements,ticket_sales\nW1,Instagram,30000,520000,210000,4100,310000,19800,90\nW1,YouTube,40000,700000,260000,3800,450000,16100,70\nW1,X,10000,300000,120000,1500,0,9400,25\nW2,Instagram,32000,590000,240000,5000,360000,24200,130\nW2,YouTube,40000,720000,270000,4100,470000,17500,80\nW2,X,10000,340000,135000,1700,0,10800,30\nW3,Instagram,35000,660000,270000,6100,410000,29900,180\nW3,YouTube,38000,690000,255000,3900,440000,16900,75\nW3,X,12000,420000,160000,2100,0,13900,45\nW4,Instagram,38000,740000,300000,7000,470000,35800,230\nW4,YouTube,35000,640000,240000,3500,410000,15200,60\nW4,X,15000,560000,205000,3200,0,19500,80' },
+        { name: 'Fan comments (sample)', note: 'One comment per line.', csv: 'comment\nWhat a match, absolutely brilliant 🔥\nTicket prices are a scam, not going again\nLove the new stadium atmosphere\nParking was terrible and the queues were slow\nGreat game, will recommend to everyone\nNot worth the money honestly\nBest opening ever, so much fun\nThe app crashed when I booked, useless\nOk match nothing special' }] }
+    ] },
+    { title: 'Steps', blocks: [
+      { t: 'stepper', title: 'Work through the lab', steps: [
+        { title: 'Total each platform', text: 'Pivot: total spend, reach, clicks, ticket sales by platform.', example: 'Instagram spend 135,000 and 630 tickets. YouTube spend 153,000 and 285 tickets.' },
+        { title: 'Derived KPIs', text: 'CPM, CTR, cost per ticket, engagement rate by reach, frequency.', example: 'Cost per ticket Instagram = 135000 / 630 = Rs 214.' },
+        { title: 'Charts', text: 'A sorted bar for cost per ticket, a line for tickets by week by platform, a scatter for spend vs tickets.', example: 'Titles as findings. Instagram in blue, others grey.' },
+        { title: 'Sentiment', text: 'Score the nine comments by hand and with the lab below. Sort into themes: match, price, venue, app.', example: 'Price and app are negative themes.' },
+        { title: 'Story and action', text: 'Six beats, one chart, one recommendation with a limit.', example: 'Shift budget to Instagram and X, fix the booking app.' }
+      ] },
+      { t: 'pivotLab', title: 'Pivot lab: totals by platform', help: 'Rows = platform, Values = ticket_sales (Sum). Then spend (Sum). Divide by hand for cost per ticket.', csv: 'week,platform,spend,impressions,reach,clicks,video_views,engagements,ticket_sales\nW1,Instagram,30000,520000,210000,4100,310000,19800,90\nW1,YouTube,40000,700000,260000,3800,450000,16100,70\nW1,X,10000,300000,120000,1500,0,9400,25\nW2,Instagram,32000,590000,240000,5000,360000,24200,130\nW2,YouTube,40000,720000,270000,4100,470000,17500,80\nW2,X,10000,340000,135000,1700,0,10800,30\nW3,Instagram,35000,660000,270000,6100,410000,29900,180\nW3,YouTube,38000,690000,255000,3900,440000,16900,75\nW3,X,12000,420000,160000,2100,0,13900,45\nW4,Instagram,38000,740000,300000,7000,470000,35800,230\nW4,YouTube,35000,640000,240000,3500,410000,15200,60\nW4,X,15000,560000,205000,3200,0,19500,80', row: 'platform', val: 'ticket_sales' },
+      { t: 'chartLab', title: 'Chart lab: weekly tickets by platform', help: 'Line chart: X = week, Y = ticket_sales. The lab sums all platforms. To see one platform, delete the other rows in the box.', csv: 'week,platform,spend,ticket_sales\nW1,Instagram,30000,90\nW2,Instagram,32000,130\nW3,Instagram,35000,180\nW4,Instagram,38000,230', type: 'line', x: 'week', y: 'ticket_sales' },
+      { t: 'calc', title: 'Platform scorecard', help: 'Enter one platform\'s totals.', fields: [{ id: 'spend', label: 'Total spend', value: 135000 }, { id: 'imp', label: 'Total impressions', value: 2510000 }, { id: 'reach', label: 'Total reach', value: 1020000 }, { id: 'clicks', label: 'Total clicks', value: 22200 }, { id: 'eng', label: 'Total engagements', value: 109700 }, { id: 'tix', label: 'Ticket sales', value: 630 }],
+        outputs: [{ label: 'CPM (Rs)', fn: function (v) { return v.imp ? v.spend / v.imp * 1000 : 0; }, fmt: 'inr' }, { label: 'CTR', fn: function (v) { return v.imp ? v.clicks / v.imp : 0; }, fmt: 'pct' }, { label: 'Engagement rate by reach', fn: function (v) { return v.reach ? v.eng / v.reach : 0; }, fmt: 'pct' }, { label: 'Cost per ticket (Rs)', fn: function (v) { return v.tix ? v.spend / v.tix : 0; }, fmt: 'inr' }, { label: 'Click to ticket rate', fn: function (v) { return v.clicks ? v.tix / v.clicks : 0; }, fmt: 'pct' }],
+        takeaway: 'Instagram: Rs 54 CPM, 0.88% CTR, Rs 214 per ticket. Now try YouTube (spend 153,000, imp 2,750,000, reach 1,025,000, clicks 15,300, eng 65,700, tickets 285) and X.' },
+      { t: 'sentimentLab', title: 'Sentiment of the fan comments', comments: 'What a match, absolutely brilliant 🔥\nTicket prices are a scam, not going again\nLove the new stadium atmosphere\nParking was terrible and the queues were slow\nGreat game, will recommend to everyone\nNot worth the money honestly\nBest opening ever, so much fun\nThe app crashed when I booked, useless\nOk match nothing special' }
+    ] },
+    { title: 'Model answer', blocks: [
+      { t: 'reveal', title: 'Read after your own attempt', items: [
+        { q: 'What are the platform numbers?', a: '<p><b>Instagram:</b> spend 135,000, tickets 630, cost per ticket about Rs 214. <b>YouTube:</b> spend 153,000, tickets 285, about Rs 537. <b>X:</b> spend 47,000, tickets 180, about Rs 261. Instagram tickets rose every week (90 to 230), YouTube was flat then fell, and X grew as spend rose.</p>' },
+        { q: 'What is the story?', a: '<p><b>Headline:</b> Instagram sold tickets at less than half the cost of YouTube. <b>Evidence:</b> Rs 214 against Rs 537 per ticket, with Instagram tickets up 2.6 times from week 1 to week 4. <b>Fan voice:</b> the match and atmosphere are loved, but ticket price, parking and the booking app draw most of the complaints (a likely cause of lost conversion, since only about 3% of clicks became tickets). <b>Action:</b> move about a third of YouTube budget to Instagram, test X for last-minute sales, fix the app crash before the next push. <b>Limits:</b> four weeks, sample of nine comments (too small to report percentages, use as examples), other factors such as match results were not controlled.</p>' }
+      ] },
+      { t: 'notepad', id: 'm5p3-log', title: 'Lab B log book entry', placeholder: 'Steps, KPIs, charts, sentiment, recommendation', text: 'Date:\nLab: B (visualise and interpret)\nKPIs calculated:\nCharts built and why:\nSentiment themes:\nRecommendation:\nLimits:\nWhat I would do differently:' },
+      { t: 'quiz', id: 'm5p3-quiz', title: 'Lab B quiz', questions: [
+        { type: 'num', q: 'YouTube spend 153,000 and ticket sales 285. Cost per ticket in rupees (nearest whole)?', answer: 537, tol: 1, why: '153000 / 285 = 536.8.' },
+        { q: 'Why report examples instead of percentages for the 9 comments?', options: ['Percentages are illegal', 'The sample is too small for percentages', 'Examples are shorter', 'Positive is bad'], answer: 1, why: 'Few comments give unstable shares.' },
+        { q: 'Best chart to see tickets by week for several platforms:', options: ['Line chart', 'Pie', 'Histogram', 'Map'], answer: 0, why: 'Time order.' },
+        { q: 'Instagram spend and tickets rose together. Safe wording:', options: ['Spend caused sales', 'Spend and sales are linked, other factors not ruled out', 'Sales caused spend', 'Nothing can be said'], answer: 1, why: 'Correlation is not causation.' }
+      ] }
+    ] }
+  ]
+});

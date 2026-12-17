@@ -1,0 +1,50 @@
+LMS.lesson('m4', {
+  id: 'p6', minutes: 45,
+  title: 'AI vs traditional analytics, and prompt basics for media professionals',
+  intro: 'AI tools are now part of the analyst\'s kit. Learn what they are good at, what they get wrong, and how to ask for what you need so that the result is useful and checkable.',
+  sections: [
+    { title: 'Traditional analytics and AI: different jobs', blocks: [
+      { t: 'html', html: LMS.tbl(['', 'Traditional analytics', 'AI (large language models and generative tools)'], [
+        ['<b>Works on</b>', 'Structured numbers in tables', 'Text, images, audio, video and also tables'],
+        ['<b>Strength</b>', 'Exact, repeatable, auditable calculation', 'Speed, summaries, drafting, classification of messy text, brainstorming'],
+        ['<b>Weakness</b>', 'Slow on unstructured material (thousands of comments)', 'Can invent facts ("hallucinate"), can be inconsistent, weak at exact arithmetic unless it runs code'],
+        ['<b>Output you can trust</b>', 'Yes, if the data and formulas are right', 'Only after you verify it'],
+        ['<b>Examples in media</b>', 'Engagement rate, pivot of reach by format, forecast', 'Summarise 2,000 comments into themes, draft a caption in three tones, tag sentiment, transcribe and subtitle video, suggest headline variants'],
+        ['<b>Best together</b>', 'Calculate the numbers with formulas or code', 'Use AI to explain, draft, classify and suggest, then check the numbers']]) },
+      { t: 'html', html: '<h4>What is an LLM (large language model)?</h4><p>A large language model is a system trained on huge amounts of text to predict the next words in a sequence. Because it has learned patterns of language, it can summarise, translate, classify and write. Examples are Claude, ChatGPT, Gemini and Llama. It does not "know" facts the way a database does and it does not check them. It produces the most plausible text. That is why the same question can give two different answers, and why a confident answer can still be wrong.</p>' + LMS.ul(['<b>Token:</b> a chunk of text (roughly a word or part of a word). Models have a limit on how many tokens they can read at once, called the context window.', '<b>Prompt:</b> the instruction and material you give.', '<b>Hallucination:</b> a fluent but false statement, such as an invented statistic or a made-up source.', '<b>Temperature:</b> a setting that controls how varied the answers are.', '<b>Grounding:</b> giving the model your own data or documents so it answers from them.']) },
+      { t: 'callout', kind: 'warn', title: 'Never paste confidential data', html: '<p>Do not paste unreleased scripts, client data, personal data of viewers or passwords into a public AI tool. Use company-approved tools and anonymise data first. Treat anything you paste as shared.</p>' }
+    ] },
+    { title: 'Prompt basics: a formula that works', blocks: [
+      { t: 'html', html: '<p>A good prompt has five parts. Remember <b>R-T-C-F-E</b>.</p>' + LMS.tbl(['Part', 'What to give', 'Example'], [
+        ['<b>R</b>ole', 'Who the AI should act as', '"You are a social media analyst at a news channel."'],
+        ['<b>T</b>ask', 'What to do, in a clear verb', '"Group these 40 comments into themes and give the share of each."'],
+        ['<b>C</b>ontext', 'Background, audience, goal', '"These are comments on our election special. We want to plan a follow-up."'],
+        ['<b>F</b>ormat', 'How the answer should look', '"A table with Theme, Count, Example quote, Sentiment."'],
+        ['<b>E</b>xamples and limits', 'A sample of what you want and what to avoid', '"Use only the comments provided. If unsure, say so. Max 120 words."']]) },
+      { t: 'tabs', title: 'Prompt examples for media work', tabs: [
+        { label: 'Analyse comments', html: '<pre class="out-pre">You are a social media analyst at a regional news channel.\nTask: read the 40 comments below and group them into 4 to 6 themes.\nContext: comments are on our flood coverage video. We want to decide what to cover next.\nFormat: a table with Theme, Number of comments, One real example quote, Overall sentiment (positive, neutral, negative).\nRules: use only the comments I provide. Do not invent comments. If a comment is unclear, put it in "Unclear".\n\n[paste comments]</pre>' },
+        { label: 'Explain a chart', html: '<pre class="out-pre">You are a data journalist. Below is a table of weekly viewers by city tier.\nWrite a 100 word explanation for a general reader, with one headline and the single most important number.\nDo not make claims the table does not support. List one limit of the data at the end.\n\n[paste table]</pre>' },
+        { label: 'Headline and caption variants', html: '<pre class="out-pre">Role: copywriter for an Instagram news page, audience 18 to 30 in Mumbai.\nTask: write 5 caption options for this post about the new metro line, each under 25 words.\nTone: 2 informative, 2 playful, 1 serious. No clickbait, no false claims.\nFormat: numbered list with the tone in brackets.</pre>' },
+        { label: 'Clean or classify data', html: '<pre class="out-pre">Task: classify each post caption below into one of these topics: Politics, Sports, Business, Lifestyle, Other.\nFormat: a CSV with columns post_id, topic, confidence (high, medium, low).\nRule: use only the categories listed. If a caption fits two, choose the main one and mark confidence as low.\n\n[paste captions]</pre>' }
+      ] },
+      { t: 'html', html: '<h4>Prompting habits</h4>' + LMS.ul(['<b>Be specific.</b> "Make it better" gets generic output. "Cut to 80 words and keep the numbers" gets a result.', '<b>Give the data.</b> The model answers from what you provide, which reduces invention.', '<b>Ask for the format</b> you can paste into a sheet (CSV, table).', '<b>Iterate.</b> Treat the first answer as a draft. Say what to change.', '<b>Ask it to show its work</b> and to say when it is unsure.', '<b>Verify.</b> Check every number, name, quote and source. Recalculate figures in Excel.', '<b>Keep your own voice.</b> Edit AI drafts so they sound like your brand.']) }
+    ] },
+    { title: 'AI-generated vs human-written content', blocks: [
+      { t: 'html', html: '<p>For the practical you will compare AI-written and human-written content. Use a fair method.</p>' + LMS.tbl(['Dimension', 'Question to ask', 'Typical finding'], [['Accuracy', 'Are all facts, names and numbers correct?', 'AI may add wrong details. Humans may make typos'], ['Originality', 'Does it say something fresh?', 'AI tends to produce familiar phrases'], ['Voice', 'Does it sound like the brand?', 'Needs editing by a human'], ['Clarity', 'Is it easy to follow?', 'AI is usually clear and generic'], ['Emotion and local sense', 'Does it feel human and local?', 'Humans win on lived detail and humour'], ['Speed and cost', 'How long did it take?', 'AI is much faster for a first draft'], ['Audience response', 'How did a small test group react or what did the metrics show?', 'Test, do not guess']]) +
+        '<p><b>Honest method:</b> give both the same brief, hide which is which, ask 10 people to rate each on the dimensions, and compare the scores. Then run the best of each as an A/B test and compare engagement rate.</p>' },
+      { t: 'html', html: '<h4>Ethics and disclosure</h4>' + LMS.ul(['Check your employer\'s and platform\'s rules on disclosing AI use. Some platforms require labels on AI-made realistic media.', 'Never present AI-generated images or voices of real people as real. Deepfakes are harmful and can be illegal.', 'Respect copyright: do not ask a model to copy a living artist\'s work or reproduce protected text.', 'Remember bias: models reflect their training data. Check content about communities, gender and religion with extra care.', 'The human owns the result. "The AI said so" is not a defence for an error.']) },
+      { t: 'notepad', id: 'm4p6-prompt', title: 'Write and test your own prompt', help: 'Write a prompt with Role, Task, Context, Format and Limits for a media task of your choice. Run it in an approved AI tool and paste what you learned here.', placeholder: 'Role, Task, Context, Format, Limits. Then: what was good, what was wrong, how I fixed it', text: 'Role:\nTask:\nContext:\nFormat:\nLimits:\n\nResult - what was good:\nResult - what was wrong or invented:\nHow I improved the prompt:' },
+      { t: 'reveal', title: 'Cue questions', items: [
+        { q: 'An AI tool gives you "average engagement rate 7.4%". What do you do?', a: '<p>Do not use it. Recalculate from the data with a formula or pivot. Language models can make arithmetic mistakes and invent figures. Use AI to explain or draft, and use Excel to count.</p>' },
+        { q: 'Give one task where AI beats traditional analytics and one where it does not.', a: '<p>AI is better at grouping thousands of free-text comments into themes. Traditional analysis is better at exact calculations such as engagement rate or cost per click.</p>' }
+      ] },
+      { t: 'quiz', id: 'm4p6-quiz', title: 'Lesson 6 quiz', questions: [
+        { q: 'A hallucination is:', options: ['A slow reply', 'A fluent but false statement', 'A chart type', 'A data cleaning step'], answer: 1, why: 'Plausible text that is not true.' },
+        { q: 'Best tool for exact engagement rate across 500 posts:', options: ['Chat with an AI without data', 'A spreadsheet formula', 'Guessing', 'A word cloud'], answer: 1, why: 'Calculation should be exact and auditable.' },
+        { q: 'In R-T-C-F-E the F stands for:', options: ['Format', 'Facts', 'Fun', 'Filter'], answer: 0, why: 'Describe how the answer should look.' },
+        { q: 'What should you never paste into a public AI tool?', options: ['A public headline', 'Confidential client data', 'A generic question', 'A recipe'], answer: 1, why: 'Treat pasted content as shared.' },
+        { q: 'The fair way to compare AI and human content is:', options: ['Choose your favourite', 'Same brief, hidden labels, rated scores, then an A/B test', 'Count words', 'Ask the AI which is better'], answer: 1, why: 'Blind and measured.' }
+      ] }
+    ] }
+  ]
+});
