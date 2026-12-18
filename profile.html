@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your profile | Daksh Learning Classroom</title>
+<meta name="theme-color" content="#04045e">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/card.css">
+</head>
+<body>
+<main class="card">
+  <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
+  <h1 id="title">Tell us about you</h1>
+  <p class="center" id="lede">One time only. Your trainer uses this to match you to your college and roll number.</p>
+
+  <form id="form" novalidate>
+    <label>Full name<input id="full_name" autocomplete="name" maxlength="120" required></label>
+    <label>College
+      <select id="college" required><option value="">Loading colleges…</option></select>
+    </label>
+    <label id="otherWrap" class="hidden">College name<input id="college_other" maxlength="160" autocomplete="organization"></label>
+    <label>Course<small>For example: MA Public Relations, M.Sc. AI and Business Analytics</small><input id="course" maxlength="120" required></label>
+    <label>Year
+      <select id="year" required>
+        <option value="">Choose your year</option>
+        <option>1st year</option><option>2nd year</option><option>3rd year</option><option>4th year</option>
+        <option>PG year 1</option><option>PG year 2</option><option>Working professional</option><option>Other</option>
+      </select>
+    </label>
+    <label>Roll number<small>As it appears in your college register</small><input id="roll_no" maxlength="40" autocomplete="off" required></label>
+    <button class="btn" id="save" type="submit">Save and continue</button>
+  </form>
+
+  <div class="msg" id="msg" role="status"></div>
+  <div class="fine">Only you and your trainer can see this. <a href="/privacy.html">Privacy policy</a></div>
+</main>
+<script src="/brand.js"></script>
+<script>document.getElementById('logo').src = BRAND.logo;</script>
+<script src="/auth-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth.js"></script>
+<script src="/classes.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var OTHER = '__other';
+  var next = DLClasses.safeNext(new URLSearchParams(location.search).get('next') || '/');
+  var msg = $('msg'), save = $('save'), sel = $('college'), existing = null;
+
+  sel.addEventListener('change', function () { $('otherWrap').classList.toggle('hidden', sel.value !== OTHER); });
+
+  function fill(me, list) {
+    var p = me.profile || {}, meta = (me.user && me.user.user_metadata) || {};
+    existing = me.profile;
+    if (existing) { $('title').textContent = 'Your profile'; $('lede').textContent = 'Update your details below.'; save.textContent = 'Save'; }
+    sel.replaceChildren();
+    var first = document.createElement('option'); first.value = ''; first.textContent = 'Choose your college'; sel.appendChild(first);
+    list.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+    var o = document.createElement('option'); o.value = OTHER; o.textContent = 'My college is not listed'; sel.appendChild(o);
+    $('full_name').value = p.full_name || meta.full_name || meta.name || '';
+    $('course').value = p.course || '';
+    $('year').value = p.year || '';
+    $('roll_no').value = p.roll_no || '';
+    if (p.college_id) sel.value = p.college_id;
+    else if (p.college_other) { sel.value = OTHER; $('college_other').value = p.college_other; }
+    sel.dispatchEvent(new Event('change'));
+  }
+
+  DLClasses.me().then(function (me) {
+    if (!me.ready) { location.replace(me.error ? '/' : '/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return; }
+    return DLClasses.colleges().then(function (list) { fill(me, list); }, function () { fill(me, []); });
+  });
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (id) { return $(id).value.trim(); };
+    var f = { full_name: v('full_name'), course: v('course'), year: v('year'), roll_no: v('roll_no') };
+    if (sel.value === OTHER) f.college_other = v('college_other'); else f.college_id = sel.value;
+    var missing = !f.full_name ? 'your full name' : !(f.college_id || f.college_other) ? 'your college' :
+      (f.college_other !== undefined && f.college_other.length < 2) ? 'your college name' : !f.course ? 'your course' :
+      !f.year ? 'your year' : !f.roll_no ? 'your roll number' : '';
+    if (missing) { msg.textContent = 'Please add ' + missing + '.'; return; }
+    save.disabled = true; msg.textContent = '';
+    DLClasses.saveProfile(f, !!existing).then(function () { location.replace(next); }, function (err) {
+      save.disabled = false; msg.textContent = 'Could not save. ' + ((err && err.message) || 'Try again in a minute.');
+    });
+  });
+})();
+</script>
+</body>
+</html>

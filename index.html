@@ -439,6 +439,12 @@ a.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
 @media(max-width:600px){.dluser span{display:none}.dluser{margin-left:4px}}
 .chartbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0;overflow-x:auto}
 .chartbox svg{min-width:300px}
+/* My classes and the join box (classes.js) */
+#myclasses{margin:0 0 10px}
+.joinrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:6px 0 4px}
+.joinbox{display:flex;gap:8px;flex:1 1 300px;max-width:440px}
+.joinbox input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+.joinbox .btn{flex:none}
 </style>
 </head>
 <body>
@@ -463,6 +469,7 @@ a.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
 <script>DLAuth.guard();</script>
+<script src="classes.js"></script>
 <script src="app.js"></script>
 <script src="quotes.js"></script>
 <script src="gamify.js"></script>
@@ -523,5 +530,17 @@ a.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
 <script src="m5-p6.js"></script>
 <script src="upcoming.js"></script>
 <script>LMS.start();</script>
+<script>
+// Classes (Phase 1): first sign-in goes to the profile form, then the home page shows My classes.
+(function () {
+  var done = false;
+  function set(me) { if (!done) { done = true; LMS.setMe(me); } }
+  setTimeout(function () { set({ ready: false }); }, 8000);
+  DLClasses.me().then(function (me) {
+    if (me.ready && !me.profile) { location.replace('/profile.html?next=' + encodeURIComponent('/' + location.hash)); return; }
+    set(me);
+  }, function () { set({ ready: false }); });
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,29 @@
+/* Shared look for the small standalone pages (join, profile). Matches login.html. */
+:root{--navy:#04045e;--blue:#023ff9;--gold:#f0b84a;--grey:#bcbcbc;--grid:#0d0d5c}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background-color:#03032f;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;color:#f1f2ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.card{width:100%;max-width:460px;background:#08084f;border:3px solid var(--gold);border-radius:18px;box-shadow:6px 6px 0 #000;padding:28px 24px 24px}
+.head{text-align:center}
+.head img{width:64px;height:64px;background:#fff;border:3px solid var(--gold);border-radius:50%;padding:7px}
+.brand{font-weight:800;letter-spacing:.02em;margin:8px 0 0;color:var(--gold);font-size:1rem}
+h1{font-size:1.5rem;line-height:1.25;margin:12px 0 8px;text-align:center}
+p{margin:0 0 16px;color:#b4b7e6;line-height:1.5}
+.center{text-align:center}
+label{display:block;margin:0 0 14px;font-size:.88rem;font-weight:700;color:#d6d8ff}
+label small{display:block;font-weight:400;color:var(--grey);margin-top:2px}
+input,select{display:block;width:100%;min-height:46px;margin-top:6px;padding:8px 12px;border:2px solid #2a2b8f;border-radius:10px;background:#03032f;color:#f1f2ff;font:inherit;font-size:1rem}
+input:focus,select:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.codein{text-transform:uppercase;letter-spacing:.06em;font-family:ui-monospace,Menlo,Consolas,monospace}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:6px;border:3px solid #000;border-radius:12px;background:var(--gold);color:#04045e;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:4px 4px 0 #000;text-decoration:none}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:#f1f2ff;border-color:#2a2b8f;box-shadow:none}
+.msg{min-height:1.3em;margin:12px 0 0;font-size:.92rem;color:#ffb4b4}
+.ok{color:#9be3bd}
+.classbox{margin:6px 0 18px;padding:14px 16px;border:2px solid var(--gold);border-radius:12px;background:#03032f}
+.classbox b{display:block;font-size:1.1rem;color:#fff}
+.classbox span{display:block;color:#b4b7e6;font-size:.9rem;margin-top:2px}
+.fine{margin:14px 0 0;font-size:.8rem;color:var(--grey);text-align:center}
+.fine a{color:var(--gold)}
+.hidden{display:none!important}

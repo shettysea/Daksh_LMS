@@ -145,23 +145,64 @@
       h('h1', null, title), lede ? h('p', { class: 'lede' }, lede) : null, extra));
   }
 
-  function groups(cards) {
+  function groups(progs, cards) {
     var order = [], out = [];
-    LMS.programs.forEach(function (pr, i) {
+    progs.forEach(function (pr) {
       var g = pr.group || 'Programs';
       if (order.indexOf(g) < 0) order.push(g);
     });
     order.forEach(function (g) {
-      var items = cards.filter(function (c, i) { return (LMS.programs[i].group || 'Programs') === g; });
+      var items = cards.filter(function (c, i) { return (progs[i].group || 'Programs') === g; });
       out.push(h('h2', null, g), h('div', { class: 'progs' }, items));
     });
     return out;
   }
 
+  /* ---------- classes (Phase 1): who sees which program ----------
+     LMS.me is undefined while loading, then the object from DLClasses.me().
+     LMS.allowed is null (show everything) or a list of program ids. */
+  LMS.me = undefined; LMS.allowed = null;
+  LMS.setMe = function (me) {
+    LMS.me = me || { ready: false };
+    LMS.allowed = window.DLClasses ? DLClasses.allowedPrograms(LMS.me) : null;
+    route();
+  };
+  function allowed(pid) { return !LMS.allowed || LMS.allowed.indexOf(pid) >= 0; }
+  function visiblePrograms() { return LMS.programs.filter(function (pr) { return allowed(pr.id); }); }
+
+  function joinBox() {
+    var inp = h('input', { type: 'text', class: 'codein', placeholder: 'e.g. DGMC-AIBA-26', 'aria-label': 'Class code', maxlength: '32', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+    function go(e) {
+      if (e) e.preventDefault();
+      var code = window.DLClasses ? DLClasses.cleanCode(inp.value) : inp.value.trim();
+      if (code) location.href = '/join/' + encodeURIComponent(code);
+      else inp.focus();
+    }
+    return h('form', { class: 'joinbox', onSubmit: go }, inp, h('button', { class: 'btn', type: 'submit' }, 'Join class'));
+  }
+
+  function classesSection() {
+    var me = LMS.me;
+    if (me === undefined) return h('p', { class: 'muted' }, 'Loading your classes\u2026');
+    if (!me || !me.ready || !me.profile) return null;
+    var list = me.classes.map(function (k) {
+      var pr = LMS.programs.filter(function (x) { return x.id === k.program_id; })[0];
+      return h('a', { class: 'card', href: '#' + k.program_id }, h('span', { class: 'tag' }, k.code),
+        h('h3', null, k.title), h('p', null, pr ? pr.title : ''),
+        h('p', { class: 'muted' }, [k.college, k.batch].filter(Boolean).join(' \u00b7 ')));
+    });
+    return h('div', { id: 'myclasses' },
+      h('h2', null, 'My classes'),
+      list.length ? h('div', { class: 'progs' }, list) : h('p', { class: 'muted' }, me.staff ? 'You have not joined any class. As a trainer you can see every program.' : 'You have not joined a class yet. Ask your trainer for the class code or join link.'),
+      h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'Got a class code?'), joinBox()),
+      h('p', { class: 'muted small' }, h('a', { href: '/profile.html?next=%2F' }, 'Edit my profile')));
+  }
+
   LMS.band = band;
 
   function viewHome() {
-    var cards = LMS.programs.map(function (pr) {
+    var progs = LMS.me === undefined ? [] : visiblePrograms();
+    var cards = progs.map(function (pr) {
       if (pr.soon) return h('div', { class: 'card soon' }, h('span', { class: 'tag' }, 'Coming soon'), h('h3', null, pr.title), h('p', null, pr.blurb));
       var d = progDone(pr), mods = realModules(pr.id).length;
       return h('a', { class: 'card', href: '#' + pr.id }, h('span', { class: 'tag' }, d.done + ' of ' + d.total + ' lessons done'),
@@ -170,7 +211,7 @@
     return [
       band('Welcome', 'Level up your skills. No cap.', 'Bite-sized lessons, games, streaks and badges. Learn real skills and actually enjoy it.',
         h('div', { class: 'cta' }, h('button', { class: 'btn', onClick: function () { var e = document.getElementById('programs'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } }, 'Pick a program'), h('a', { class: 'btn ghost', href: '#arcade' }, '\uD83C\uDFAE Play the arcade'))),
-      h('div', { class: 'wrap wide section' }, h('div', { class: 'pq' }, LMS.gam.playerCard(), LMS.gam.quoteCard()), h('div', { id: 'programs' }, groups(cards)),
+      h('div', { class: 'wrap wide section' }, h('div', { class: 'pq' }, LMS.gam.playerCard(), LMS.gam.quoteCard()), classesSection(), h('div', { id: 'programs' }, groups(progs, cards)),
         h('p', { class: 'muted' }, 'Your progress is saved in this browser on this device. Use the same browser to pick up where you stopped.'))
     ];
   }
@@ -239,10 +280,10 @@
     var cur = { view: 'home' };
     if (!hash || hash === 'home') return cur;
     if (hash === 'arcade' || hash.indexOf('arcade-') === 0) { cur.view = 'arcade'; cur.game = hash.slice(7) || null; return cur; }
-    var pr = LMS.programs.filter(function (x) { return x.id === hash && !x.soon; })[0];
+    var pr = LMS.programs.filter(function (x) { return x.id === hash && !x.soon && allowed(x.id); })[0];
     if (pr) { cur.view = 'program'; cur.prog = pr; return cur; }
     var mod = LMS.modules.filter(function (x) { return hash === x.id || hash.indexOf(x.id + '-') === 0; })[0];
-    if (!mod || mod.soon) return cur;
+    if (!mod || mod.soon || !allowed(mod.program)) return cur;
     cur.mod = mod; cur.prog = progOf(mod); cur.view = 'module';
     if (hash !== mod.id) {
       var l = mod.lessons.filter(function (x) { return x.key === hash; })[0];

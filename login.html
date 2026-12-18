@@ -61,6 +61,7 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
     <li>Live polls, quizzes and games in every class, with XP and streaks as you go.</li>
   </ul>
   <p class="by">Taught by <strong>Ashish Shetty</strong>, data analytics trainer</p>
+  <div id="inapp"></div>
   <button class="gbtn" id="go" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
     <span>Continue with Google</span>
@@ -83,6 +84,7 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
   if (parts.length) el.innerHTML = 'Trouble signing in? ' + parts.join(' or ') + '.';
 })();
 </script>
+<script src="inapp.js"></script>
 <script src="brand.js"></script>
 <script>document.getElementById('logo').src = BRAND.logo;</script>
 <script src="auth-config.js"></script>
@@ -93,6 +95,24 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
   var msg = document.getElementById('msg'), go = document.getElementById('go');
   var c = DLAuth.client();
   if (!c) { msg.textContent = 'Login is not set up yet. Ask your trainer.'; go.disabled = true; return; }
+  // Where to go after sign-in, e.g. a /join/CODE link. Kept across the Google round trip.
+  var NEXT_KEY = 'dl-next';
+  function safeNext(v) {
+    if (typeof v !== 'string' || v.charAt(0) !== '/' || v.charAt(1) === '/' || v.charAt(1) === '\\') return '/';
+    if (/^\/login(\.html)?(\?|$)/.test(v)) return '/';
+    return v.slice(0, 300);
+  }
+  var asked = new URLSearchParams(location.search).get('next');
+  try { if (asked) localStorage.setItem(NEXT_KEY, JSON.stringify({ to: safeNext(asked), at: Date.now() })); } catch (e) { }
+  function goNext() {
+    var to = '/';
+    try {
+      var n = JSON.parse(localStorage.getItem(NEXT_KEY) || 'null');
+      if (n && Date.now() - n.at < 30 * 60 * 1000) to = safeNext(n.to);
+      localStorage.removeItem(NEXT_KEY);
+    } catch (e) { }
+    location.replace(to);
+  }
   var denied = /[?&]denied=1/.test(location.search);
   if (denied) {
     // Server refused our session: stop the loop and show why.
@@ -103,10 +123,10 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
   } else {
     c.auth.getSession().then(function (r) {
       var s = r.data && r.data.session;
-      if (s) { DLAuth.setCookie(s); location.replace('/'); }
+      if (s) { DLAuth.setCookie(s); goNext(); }
     });
     c.auth.onAuthStateChange(function (ev, s) {
-      if (s && (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED')) { DLAuth.setCookie(s); location.replace('/'); }
+      if (s && (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED')) { DLAuth.setCookie(s); goNext(); }
     });
   }
   go.addEventListener('click', function () {
