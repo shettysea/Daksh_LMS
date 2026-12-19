@@ -32,3 +32,24 @@ In `classes.js`, set `ONLY_MY_CLASS_PROGRAMS = false` to show every program to e
 - Wrong codes are limited to 10 tries per 15 minutes per student, to slow down guessing.
 - Students cannot change their own role, see other students, or add themselves to a class without a code.
 - This hides other programs from students on screen. A determined student could still load the lesson files directly; a real lock is a later phase.
+
+# Phase 2: progress saved to the account
+
+## Switch it on
+1. Supabase > project **Classroom** > SQL Editor > New query.
+2. Paste the whole of `supabase/migrations/20261220000000_phase2_progress.sql` and click Run.
+3. Table Editor should now show a `progress` table.
+
+Until this runs, progress stays in each browser exactly as before. After it runs, the next time a student opens the classroom, the progress in their browser is uploaded and merged with their account, so nobody loses XP. From then on every change saves to the account a few seconds after it happens.
+
+## What students see
+- The note under the programs says progress is saved to their account.
+- Under My classes, a **Class leaderboard** with the top 10 by XP (first name and last initial only). Each student also sees their own place.
+
+## Switch a class leaderboard off
+`update public.classes set leaderboard = false where code = 'CODE';` (the Phase 3 trainer page has a switch for this).
+
+## Notes
+- Lesson notes stay on the device and are never uploaded.
+- On a shared computer, a second student who signs in starts from their own account's progress, not from the previous student's.
+- XP is worked out in the browser, so a student who edits their browser storage could inflate their own XP. Fine for motivation; don't use the leaderboard for marks.
