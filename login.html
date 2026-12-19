@@ -69,7 +69,7 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
   <div class="msg" id="msg" role="status"></div>
   <div class="fine" id="fine">New here? Signing in creates your account automatically.</div>
   <div class="help" id="help">Trouble signing in? Ask your trainer.</div>
-  <div class="links" id="staffLink"><a href="/login.html?next=%2Fteach">Trainer or admin login</a></div>
+  <div class="links" id="staffLink"><a href="/login.html?as=trainer">Trainer login</a><span aria-hidden="true">·</span><a href="/login.html?as=admin">Admin login</a></div>
   <div class="links"><a href="/privacy.html">Privacy policy</a><span aria-hidden="true">·</span><a href="/terms.html">Terms of use</a></div>
 </main>
 <script>
@@ -86,16 +86,23 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
 })();
 </script>
 <script>
-// Trainer and admin sign-in: /login.html?next=/teach (also /admin, /trainer and /staff, which go to /teach).
+// Admin and trainer logins: /admin and /trainer open this page with ?as=admin or ?as=trainer.
+// Both use Google sign-in and then go to the trainer page, where the database role decides access.
 (function () {
-  var n = new URLSearchParams(location.search).get('next') || '';
-  if (!/^\/(teach|admin|trainer|staff)(\/|\?|#|$)/.test(n)) return;
-  document.title = 'Trainer and admin login | Daksh Learning Classroom';
-  document.getElementById('title').textContent = 'Trainer and admin login';
-  document.getElementById('lead').textContent = 'Sign in with the Google account that has trainer or admin access. You will go straight to the trainer page.';
+  var q = new URLSearchParams(location.search), as = q.get('as'), n = q.get('next') || '';
+  if (!as && /^\/admin(\/|\?|#|$)/.test(n)) as = 'admin';
+  if (!as && /^\/(teach|trainer)(\/|\?|#|$)/.test(n)) as = 'trainer';
+  if (as !== 'admin' && as !== 'trainer') return;
+  window.DL_STAFF_LOGIN = as;
+  var admin = as === 'admin';
+  document.title = (admin ? 'Admin' : 'Trainer') + ' login | Daksh Learning Classroom';
+  document.getElementById('title').textContent = admin ? 'Admin login' : 'Trainer login';
+  document.getElementById('lead').textContent = admin
+    ? 'Sign in with your admin Google account to manage classes, trainers and access requests.'
+    : 'Sign in with Google. If you are new, you can ask for trainer access on the next page, and the admin approves it.';
   ['about', 'by', 'fine'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; });
-  var sl = document.getElementById('staffLink');
-  sl.innerHTML = '<a href="/login.html">Student login</a>';
+  document.getElementById('staffLink').innerHTML = '<a href="/login.html">Student login</a><span aria-hidden="true">\u00b7</span>' +
+    (admin ? '<a href="/login.html?as=trainer">Trainer login</a>' : '<a href="/login.html?as=admin">Admin login</a>');
 })();
 </script>
 <script src="inapp.js"></script>
@@ -117,6 +124,7 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
     return v.slice(0, 300);
   }
   var asked = new URLSearchParams(location.search).get('next');
+  if (window.DL_STAFF_LOGIN) asked = '/teach';
   try { if (asked) localStorage.setItem(NEXT_KEY, JSON.stringify({ to: safeNext(asked), at: Date.now() })); } catch (e) { }
   function goNext() {
     var to = '/';

@@ -324,6 +324,9 @@ a.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
 .top .arcadelink{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink);border:2.5px solid var(--shc);border-radius:99px;padding:4px 12px;background:var(--gold);color:#04045e;box-shadow:2px 2px 0 var(--shc);font-size:.9rem}
 .top .arcadelink:hover{transform:translateY(-1px)}
 .top .teachlink{background:#fff}
+.pq.one{grid-template-columns:minmax(0,560px)}
+.joinbox.codebox{max-width:520px;margin-top:6px}
+.joinbox.codebox .codein{flex:1;min-width:0;font-size:1.1rem;padding:12px 14px}
 .top .teachlink[hidden]{display:none}
 .chips{display:flex;gap:6px;margin-left:auto}
 .chip{font:700 .78rem var(--mono);padding:3px 9px;border-radius:99px;border:2px solid var(--shc);background:var(--card);white-space:nowrap}
@@ -464,7 +467,6 @@ a.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
   <button class="btn ghost small menu" id="menuBtn" aria-label="Open course menu" aria-expanded="false">Menu</button>
   <a class="name" href="#home"><img class="logo" id="brandLogo" alt="" width="34" height="34"><span class="bt"><span class="bn">Daksh Learning</span><span class="bs">Learning <b>Classroom</b></span></span></a>
   <span class="spacer"></span>
-  <a class="arcadelink" href="#arcade" aria-label="Arcade"><span>🎮</span><b>Arcade</b></a>
   <a class="arcadelink teachlink" id="teachLink" href="/teach" aria-label="Trainer page" hidden><span>🧑‍🏫</span><b>Trainer</b></a>
   <div class="chips" id="chips" aria-label="Your stats"></div>
   <div class="overall" aria-label="Your progress"><span id="overallTxt">0%</span><div class="meter"><i id="overallBar"></i></div></div>
