@@ -196,7 +196,7 @@
       list.length ? h('div', { class: 'progs' }, list) : h('p', { class: 'muted' }, me.staff ? 'You have not joined any class. As a trainer you can see every program.' : 'You have not joined a class yet. Ask your trainer for the class code or join link.'),
       leaderboardBox(me.classes),
       h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'Got a class code?'), joinBox()),
-      h('p', { class: 'muted small' }, h('a', { href: '/profile.html?next=%2F' }, 'Edit my profile')));
+      h('p', { class: 'muted small' }, h('a', { href: '/profile.html?next=%2F' }, 'Edit my profile'), me.staff ? [' \u00b7 ', h('a', { href: '/teach' }, 'Trainer page')] : null));
   }
 
   // Phase 2: top students by XP in one of my classes. Hidden until the database has the leaderboard.
