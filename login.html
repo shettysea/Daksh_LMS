@@ -92,8 +92,9 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
   var q = new URLSearchParams(location.search), as = q.get('as'), n = q.get('next') || '';
   if (!as && /^\/admin(\/|\?|#|$)/.test(n)) as = 'admin';
   if (!as && /^\/(teach|trainer)(\/|\?|#|$)/.test(n)) as = 'trainer';
-  if (as !== 'admin' && as !== 'trainer') return;
+  if (as !== 'admin' && as !== 'trainer') { try { sessionStorage.removeItem('dl-as'); } catch (e) { } return; }
   window.DL_STAFF_LOGIN = as;
+  try { sessionStorage.setItem('dl-as', as); } catch (e) { }
   var admin = as === 'admin';
   document.title = (admin ? 'Admin' : 'Trainer') + ' login | Daksh Learning Classroom';
   document.getElementById('title').textContent = admin ? 'Admin login' : 'Trainer login';
@@ -133,6 +134,8 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
       if (n && Date.now() - n.at < 30 * 60 * 1000) to = safeNext(n.to);
       localStorage.removeItem(NEXT_KEY);
     } catch (e) { }
+    // Plain sign-in with no page asked for: the home page sends admins and trainers on to /teach.
+    try { if (to === '/') sessionStorage.setItem('dl-fresh', '1'); } catch (e) { }
     location.replace(to);
   }
   var denied = /[?&]denied=1/.test(location.search);

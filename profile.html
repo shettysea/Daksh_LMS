@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="stylesheet" href="/card.css">
+<style>.acct{text-align:center;font-size:.9rem;margin:.25rem 0;opacity:.85}.acct b{font-weight:600}.acct a{color:var(--gold,#f5b700)}</style>
 </head>
 <body>
 <main class="card">
@@ -55,6 +56,14 @@
     var p = me.profile || {}, meta = (me.user && me.user.user_metadata) || {};
     existing = me.profile;
     if (existing) { $('title').textContent = 'Your profile'; $('lede').textContent = 'Update your details below.'; save.textContent = 'Save'; }
+    else if (me.user && !$('acct')) {
+      // First visit: show which Google account this is, so a trainer or admin who used the wrong one can switch.
+      var line = DLAuth.accountLine(me.user, '/login.html'); line.id = 'acct'; $('lede').after(line);
+      var staff = document.createElement('p'); staff.className = 'acct';
+      var sa = document.createElement('a'); sa.href = '/login.html?as=admin'; sa.textContent = 'Admin or trainer? Sign in here';
+      sa.addEventListener('click', function (e) { e.preventDefault(); DLAuth.signOut('/login.html?as=admin'); });
+      staff.appendChild(sa); line.after(staff);
+    }
     sel.replaceChildren();
     var first = document.createElement('option'); first.value = ''; first.textContent = 'Choose your college'; sel.appendChild(first);
     list.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });

@@ -338,9 +338,12 @@
         status('pending');
       });
     }
+    var cameAs = ''; try { cameAs = sessionStorage.getItem('dl-as') || ''; } catch (e) { }
+    function acct() { return DLAuth.accountLine(me.user, '/login.html?as=' + (cameAs === 'admin' ? 'admin' : 'trainer')); }
     function status(st) {
-      if (st === 'pending') { show([h('h1', null, 'Request sent'), h('p', null, 'The admin will approve your trainer access. Open this page again once they do, and you will go straight in.'), back]); return; }
-      show([h('h1', null, 'Trainer access'), st === 'declined' ? h('p', { class: 'msg' }, 'Your last request was not approved. Check with the admin, then send it again if needed.') : h('p', { class: 'muted' }, 'This page is for trainers. Ask for access and the admin will approve it.'),
+      if (st === 'pending') { show([h('h1', null, 'Request sent'), acct(), h('p', null, 'The admin will approve your trainer access. Open this page again once they do, and you will go straight in.'), back]); return; }
+      var notAdmin = cameAs === 'admin' ? h('p', { class: 'msg' }, 'This Google account is not an admin. If you have an admin account, use it instead.') : null;
+      show([h('h1', null, cameAs === 'admin' ? 'Admin login' : 'Trainer access'), acct(), notAdmin, st === 'declined' ? h('p', { class: 'msg' }, 'Your last request was not approved. Check with the admin, then send it again if needed.') : h('p', { class: 'muted' }, 'This page is for trainers. Ask for access and the admin will approve it.'),
         h('form', { class: 'panel', novalidate: true, onSubmit: send },
           h('label', null, 'Full name', name), h('label', null, 'College or company', org), h('label', null, 'Note for the admin (optional)', note),
           h('button', { class: 'btn sm', type: 'submit' }, 'Request trainer access'), out), back]);
