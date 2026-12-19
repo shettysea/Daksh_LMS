@@ -285,6 +285,76 @@
     draw();
   }
 
+  /* ---------- Trainer access requests (Phase 5) ---------- */
+  // Pending requests for the admin, with Approve and Decline. Hidden until the Phase 5 file has run.
+  function requestsPanel() {
+    var box = h('div', { class: 'panel', hidden: true });
+    function load() {
+      db().from('staff_requests').select('user_id, full_name, org, note, status, created_at').eq('status', 'pending').order('created_at').then(function (r) {
+        if (r.error) { box.hidden = true; return; }
+        var rows = r.data || [];
+        T.setPending(rows.length);
+        if (!rows.length) { box.replaceChildren(h('h2', { style: 'margin-top:0' }, 'Access requests'), h('p', { class: 'note' }, 'No requests waiting. New trainers sign in at classroom.dakshlearning.com/trainer and ask for access.')); box.hidden = false; return; }
+        db().from('profiles').select('id, email').in('id', rows.map(function (x) { return x.user_id; })).then(function (pr) {
+          var mail = {}; (pr.data || []).forEach(function (p) { mail[p.id] = p.email; });
+          box.replaceChildren(h('h2', { style: 'margin-top:0' }, 'Access requests (' + rows.length + ')'),
+            h('div', { class: 'tblwrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', null, 'Name'), h('th', null, 'Email'), h('th', null, 'College or company'), h('th', null, 'Note'), h('th', null, 'Asked'), h('th', null, ''))),
+              h('tbody', null, rows.map(function (x) {
+                return h('tr', null, h('td', null, x.full_name), h('td', null, mail[x.user_id] || ''), h('td', null, x.org || ''), h('td', null, x.note || ''), h('td', null, fmtDate(x.created_at)),
+                  h('td', null, h('button', { class: 'btn sm', type: 'button', onClick: function () { decide(x.user_id, true); } }, 'Approve'), ' ',
+                    h('button', { class: 'btn sm ghost', type: 'button', onClick: function () { decide(x.user_id, false); } }, 'Decline')));
+              })))));
+          box.hidden = false;
+        });
+      });
+    }
+    function decide(uid, yes) {
+      db().rpc('decide_staff_request', { p_user: uid, p_approve: yes }).then(function (r) {
+        var d = r.data || {};
+        if (r.error || !d.ok) { box.appendChild(msg(d.error === 'not_admin' ? 'Only an admin can approve requests.' : 'That did not work. Try again.')); return; }
+        T.routes.trainers();
+      });
+    }
+    load();
+    return box;
+  }
+
+  // Shown to anyone who is not a trainer or admin yet: ask for trainer access, or see where the request stands.
+  function requestView(me) {
+    var nav = document.getElementById('nav'); if (nav) nav.style.display = 'none';
+    var meta = (me.user && me.user.user_metadata) || {};
+    var name = h('input', { maxlength: '120', autocomplete: 'name', value: (me.profile && me.profile.full_name) || meta.full_name || meta.name || '' });
+    var org = h('input', { maxlength: '160', autocomplete: 'organization', placeholder: 'e.g. DGMC, Bhavans College' });
+    var note = h('textarea', { maxlength: '300', rows: '3', placeholder: 'Which class or subject you teach' });
+    var out = h('div'), back = h('p', null, h('a', { href: '/', style: 'color:var(--gold)' }, 'Go to the student classroom'));
+    function send(e) {
+      e.preventDefault();
+      if (name.value.trim().length < 2) { out.replaceChildren(msg('Add your full name.')); name.focus(); return; }
+      db().rpc('request_trainer_access', { p_name: name.value.trim(), p_org: org.value.trim(), p_note: note.value.trim() }).then(function (r) {
+        var d = r.data || {};
+        if (r.error) { out.replaceChildren(msg('Trainer requests are not switched on yet. Ask the admin to add you.')); return; }
+        if (!d.ok) { out.replaceChildren(msg(d.error === 'name_needed' ? 'Add your full name.' : 'That did not work. Try again.')); return; }
+        if (d.already) { location.reload(); return; }
+        status('pending');
+      });
+    }
+    function status(st) {
+      if (st === 'pending') { show([h('h1', null, 'Request sent'), h('p', null, 'The admin will approve your trainer access. Open this page again once they do, and you will go straight in.'), back]); return; }
+      show([h('h1', null, 'Trainer access'), st === 'declined' ? h('p', { class: 'msg' }, 'Your last request was not approved. Check with the admin, then send it again if needed.') : h('p', { class: 'muted' }, 'This page is for trainers. Ask for access and the admin will approve it.'),
+        h('form', { class: 'panel', novalidate: true, onSubmit: send },
+          h('label', null, 'Full name', name), h('label', null, 'College or company', org), h('label', null, 'Note for the admin (optional)', note),
+          h('button', { class: 'btn sm', type: 'submit' }, 'Request trainer access'), out), back]);
+    }
+    db().from('staff_requests').select('status').eq('user_id', me.user.id).maybeSingle().then(function (r) {
+      status(!r.error && r.data ? r.data.status : 'new');
+    }, function () { status('new'); });
+  }
+
+  T.setPending = function (n) {
+    var a = document.querySelector('#nav a[href="#trainers"]');
+    if (a) a.textContent = n ? 'Trainers (' + n + ')' : 'Trainers';
+  };
+
   /* ---------- Trainers ---------- */
   T.routes.trainers = function () {
     var out = h('div'), list = h('div', { class: 'tblwrap' }, h('p', { class: 'muted' }, 'Loading…'));
@@ -311,6 +381,7 @@
     var em = h('input', { type: 'email', placeholder: 'their Google sign-in email', autocomplete: 'off' });
     var role = h('select', null, h('option', { value: 'trainer' }, 'Trainer'), h('option', { value: 'admin' }, 'Admin'));
     show([h('h1', null, 'Trainers'), h('p', { class: 'muted' }, 'Trainers and admins open this page and see every class, roster and program. Only admins add or remove trainers.'),
+      isAdmin ? requestsPanel() : null,
       h('div', { class: 'panel' }, list),
       isAdmin ? h('form', { class: 'panel', novalidate: true, onSubmit: function (e) { e.preventDefault(); if (!/.+@.+\..+/.test(em.value.trim())) { out.replaceChildren(msg('Enter their email.')); return; } setRole(em.value.trim(), role.value); } },
         h('h2', { style: 'margin-top:0' }, 'Add a trainer'), h('p', { class: 'note' }, 'They sign in to the classroom once and fill in their profile, then you add them here.'),
@@ -338,9 +409,11 @@
       DLClasses.me().then(function (me) {
         T.me = me;
         if (!me.ready) { show([h('h1', null, 'Trainer page'), h('p', null, 'The classroom database is not set up yet, or could not be reached. Run the Phase 1 setup file first (see CLASSES-SETUP.md).')]); return; }
-        if (!me.profile) { location.replace('/profile.html?next=' + encodeURIComponent('/teach')); return; }
-        if (!me.staff) { show([h('h1', null, 'This page is for trainers'), h('p', null, 'Your account is a student account. If you teach a class, ask the admin to give you trainer access.'), h('p', null, h('a', { href: '/', style: 'color:var(--gold)' }, 'Back to the classroom'))]); return; }
-        loadAll().then(function () { window.addEventListener('hashchange', route); route(); }, function () { show(msg('Could not load your classes. Reload the page to try again.')); });
+        if (!me.profile || !me.staff) { requestView(me); return; }
+        loadAll().then(function () {
+          window.addEventListener('hashchange', route); route();
+          if (me.profile.role === 'admin') db().from('staff_requests').select('user_id', { count: 'exact', head: true }).eq('status', 'pending').then(function (r) { if (!r.error) T.setPending(r.count || 0); });
+        }, function () { show(msg('Could not load your classes. Reload the page to try again.')); });
       });
     });
   }

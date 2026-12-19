@@ -13,13 +13,13 @@
 <!-- Served at /join/CODE (see vercel.json) and /join.html. Keep every path absolute. -->
 <main class="card">
   <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
-  <h1 id="title">Join your class</h1>
+  <h1 id="title">Enter your code</h1>
 
-  <div id="loading"><p class="center">Checking your class code…</p></div>
+  <div id="loading"><p class="center">Checking your code…</p></div>
 
   <form id="form" class="hidden" novalidate>
-    <p class="center">Enter the class code your trainer shared, like DGMC-AIBA-26.</p>
-    <label>Class code<input id="code" class="codein" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required></label>
+    <p class="center">Type the code your trainer gave you, like DGMC-AIBA-26, or the one on the screen in class.</p>
+    <label>Code<input id="code" class="codein" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required></label>
     <button class="btn" id="go" type="submit">Join class</button>
   </form>
 
@@ -44,6 +44,9 @@
   var m = location.pathname.match(/^\/join\/([^\/?#]+)/);
   var code = DLClasses.cleanCode(m ? decodeURIComponent(m[1]) : (new URLSearchParams(location.search).get('code') || ''));
   var here = '/join' + (code ? '/' + encodeURIComponent(code) : '');
+  var fromHere = /[?&]from=here/.test(location.search);
+  // A 6-character code with no dash is a live lecture code: send it to the attendance page.
+  function isLive(v) { return String(v || '').replace(/[^A-Z0-9]/g, '').length === 6; }
 
   function show(id) { ['loading', 'form', 'done'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
   function askCode(text) { show('form'); $('code').value = code; msg.textContent = text || ''; if (!code) $('code').focus(); }
@@ -63,14 +66,15 @@
       go.disabled = false;
       if (d.ok) return joined(d);
       if (d.error === 'no_profile') return location.replace('/profile.html?next=' + encodeURIComponent(here));
-      askCode(d.message);
+      askCode(d.error === 'code_not_found' ? 'That code did not match a class or a live lecture. Check it with your trainer and try again.' : d.message);
     });
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     code = DLClasses.cleanCode($('code').value);
-    if (!code) { msg.textContent = 'Type the class code first.'; return; }
+    if (!code) { msg.textContent = 'Type the code from your trainer first.'; return; }
+    if (isLive(code)) { location.href = '/here/' + encodeURIComponent(code.replace(/[^A-Z0-9]/g, '')); return; }
     here = '/join/' + encodeURIComponent(code);
     try { history.replaceState(null, '', here); } catch (err) { }
     tryJoin();
@@ -84,6 +88,7 @@
       return;
     }
     if (!me.profile) return location.replace('/profile.html?next=' + encodeURIComponent(here));
+    if (code && isLive(code) && !fromHere) return location.replace('/here/' + encodeURIComponent(code.replace(/[^A-Z0-9]/g, '')));
     if (code) tryJoin(); else askCode();
   });
 })();

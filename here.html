@@ -14,13 +14,13 @@
 <!-- Served at /here/CODE (see vercel.json) and /here. Phase 4: live session attendance and polls. Keep every path absolute. -->
 <main class="card">
   <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
-  <h1 id="title">Mark attendance</h1>
+  <h1 id="title">Enter your code</h1>
 
   <div id="loading"><p class="center">Checking the code…</p></div>
 
   <form id="form" class="hidden" novalidate>
-    <p class="center">Type the 6-character code on your trainer's screen. It changes every minute.</p>
-    <label>Attendance code<input id="code" class="codein" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" inputmode="text" required></label>
+    <p class="center">Type the code your trainer gave you, or the one on the screen in class.</p>
+    <label>Code<input id="code" class="codein" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" inputmode="text" required></label>
     <button class="btn" id="go" type="submit">Mark me present</button>
   </form>
 
@@ -46,7 +46,10 @@
   var form = $('form'), msg = $('msg'), go = $('go'), pollBox = $('poll');
   function clean(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
   var m = location.pathname.match(/^\/here\/([^\/?#]+)/);
-  var code = clean(m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('code'));
+  var raw = String((m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('code')) || '').trim();
+  var code = clean(raw);
+  // A class code (like DGMC-FMA-26) or anything that is not a live code goes to the join page.
+  function toJoin(v) { location.replace('/join/' + encodeURIComponent(String(v || '').trim().toUpperCase().replace(/\s+/g, '-')) + '?from=here'); }
   var here = '/here' + (code ? '/' + encodeURIComponent(code) : '');
   var sessionId = null, timer = null, lastPollKey = '', started = Date.now();
 
@@ -61,7 +64,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   var WHY = {
-    code_wrong: 'That code did not match a live session. The code changes every minute, so type the one on the screen now.',
+    code_wrong: 'That code did not match. Type the one on the screen now.',
     too_many_tries: 'Too many wrong codes. Wait 15 minutes, or ask your trainer to mark you present.',
     no_profile: '',
     not_signed_in: 'Please sign in again.'
@@ -77,10 +80,11 @@
       }
       var d = r.data || {};
       if (d.ok) return present(d);
+      if (d.error === 'code_wrong') return toJoin(raw);
       if (d.error === 'no_profile') return location.replace('/profile.html?next=' + encodeURIComponent(here));
       if (d.error === 'not_signed_in') return location.replace('/login.html?next=' + encodeURIComponent(here));
       if (d.error === 'not_in_class') {
-        askCode('This session is for ' + (d.class_title || 'another class') + ', and you have not joined that class. Ask your trainer for its class code, join it, then type the attendance code again.');
+        askCode('This session is for ' + (d.class_title || 'another class') + ', which is closed to new students. Ask your trainer to add you.');
         return;
       }
       askCode(WHY[d.error] || 'That did not work. Try again.');
@@ -89,7 +93,7 @@
 
   function present(d) {
     sessionId = d.session_id;
-    $('title').textContent = d.already ? 'You are already marked present' : 'You are marked present';
+    $('title').textContent = d.joined ? 'You joined the class and are marked present' : d.already ? 'You are already marked present' : 'You are marked present';
     $('ctitle').textContent = d.class_title || d.class_code || 'Your class';
     var t = new Date(d.marked_at || Date.now());
     $('cmeta').textContent = [d.session_title, d.class_code, 'at ' + t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ');
@@ -158,8 +162,9 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    code = clean($('code').value);
-    if (code.length !== 6) { msg.textContent = 'The code has 6 letters and numbers.'; return; }
+    raw = $('code').value.trim(); code = clean(raw);
+    if (!code) { msg.textContent = 'Type the code from your trainer first.'; return; }
+    if (code.length !== 6) return toJoin(raw);
     here = '/here/' + encodeURIComponent(code);
     tryMark();
   });
@@ -172,7 +177,7 @@
       return;
     }
     if (!me.profile) return location.replace('/profile.html?next=' + encodeURIComponent(here));
-    if (code.length === 6) tryMark(); else askCode(code ? 'The code has 6 letters and numbers.' : '');
+    if (code.length === 6) tryMark(); else if (code) toJoin(raw); else askCode('');
   });
 })();
 </script>

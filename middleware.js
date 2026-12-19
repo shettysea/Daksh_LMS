@@ -2,7 +2,7 @@
 // Every request needs a valid Supabase session cookie, except the login page itself.
 import { next } from '@vercel/functions';
 
-const PUBLIC = new Set(['/login.html', '/login', '/auth-config.js', '/auth.js', '/brand.js', '/favicon.ico', '/logo.png', '/privacy.html', '/privacy', '/terms.html', '/terms', '/inapp.js']);
+const PUBLIC = new Set(['/login.html', '/login', '/auth-config.js', '/auth.js', '/brand.js', '/favicon.ico', '/logo.png', '/privacy.html', '/privacy', '/terms.html', '/terms', '/inapp.js', '/admin', '/trainer']);
 const cache = new Map(); // token -> expiry ms (short cache to avoid one auth call per file)
 
 function readCookie(req, name) {

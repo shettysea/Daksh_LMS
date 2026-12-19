@@ -165,32 +165,26 @@
   LMS.setMe = function (me) {
     LMS.me = me || { ready: false };
     LMS.allowed = window.DLClasses ? DLClasses.allowedPrograms(LMS.me) : null;
+    var tl = document.getElementById('teachLink');
+    if (tl) tl.hidden = !(LMS.me && LMS.me.staff);
     route();
   };
   function allowed(pid) { return !LMS.allowed || LMS.allowed.indexOf(pid) >= 0; }
   function visiblePrograms() { return LMS.programs.filter(function (pr) { return allowed(pr.id); }); }
 
-  function joinBox() {
-    var inp = h('input', { type: 'text', class: 'codein', placeholder: 'e.g. DGMC-AIBA-26', 'aria-label': 'Class code', maxlength: '32', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
+  /* One code box for students: a class code (like DGMC-FMA-26) joins the class,
+     a 6-character live code from the screen marks attendance (and joins the class if needed). */
+  function codeBox() {
+    var inp = h('input', { type: 'text', class: 'codein', placeholder: 'Code from your trainer', 'aria-label': 'Code from your trainer', maxlength: '32', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
     function go(e) {
       if (e) e.preventDefault();
-      var code = window.DLClasses ? DLClasses.cleanCode(inp.value) : inp.value.trim();
-      if (code) location.href = '/join/' + encodeURIComponent(code);
-      else inp.focus();
+      var raw = inp.value.trim().toUpperCase();
+      if (!raw) { inp.focus(); return; }
+      var live = raw.replace(/[^A-Z0-9]/g, '');
+      if (live.length === 6) location.href = '/here/' + encodeURIComponent(live);
+      else location.href = '/join/' + encodeURIComponent(window.DLClasses ? DLClasses.cleanCode(raw) : raw);
     }
-    return h('form', { class: 'joinbox', onSubmit: go }, inp, h('button', { class: 'btn', type: 'submit' }, 'Join class'));
-  }
-
-  // Phase 4: the 6-character code shown on the projector during a lecture.
-  function hereBox() {
-    var inp = h('input', { type: 'text', class: 'codein', placeholder: 'code on the screen', 'aria-label': 'Attendance code', maxlength: '8', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', inputmode: 'text' });
-    function go(e) {
-      if (e) e.preventDefault();
-      var code = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code) location.href = '/here/' + encodeURIComponent(code);
-      else inp.focus();
-    }
-    return h('form', { class: 'joinbox', onSubmit: go }, inp, h('button', { class: 'btn', type: 'submit' }, 'Mark attendance'));
+    return h('form', { class: 'joinbox codebox', onSubmit: go }, inp, h('button', { class: 'btn', type: 'submit' }, 'Go'));
   }
 
   function classesSection() {
@@ -205,10 +199,8 @@
     });
     return h('div', { id: 'myclasses' },
       h('h2', null, 'My classes'),
-      list.length ? h('div', { class: 'progs' }, list) : h('p', { class: 'muted' }, me.staff ? 'You have not joined any class. As a trainer you can see every program.' : 'You have not joined a class yet. Ask your trainer for the class code or join link.'),
+      list.length ? h('div', { class: 'progs' }, list) : h('p', { class: 'muted' }, me.staff ? 'You have not joined any class. As a trainer you can see every program.' : 'No class yet. Type the code your trainer gives you in the box above.'),
       leaderboardBox(me.classes),
-      me.classes.length ? h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'In a lecture now?'), hereBox()) : null,
-      h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'Got a class code?'), joinBox()),
       h('p', { class: 'muted small' }, h('a', { href: '/profile.html?next=%2F' }, 'Edit my profile'), me.staff ? [' \u00b7 ', h('a', { href: '/teach' }, 'Trainer page')] : null));
   }
 
@@ -235,10 +227,16 @@
       return h('a', { class: 'card', href: '#' + pr.id }, h('span', { class: 'tag' }, d.done + ' of ' + d.total + ' lessons done'),
         h('h3', null, pr.title), h('p', null, pr.blurb), h('p', { class: 'muted' }, mods + ' of ' + LMS.modules.filter(function (m) { return m.program === pr.id; }).length + ' modules live' + (pr.level ? ' \u00b7 ' + pr.level : '')));
     });
+    var me = LMS.me, signedIn = me && me.ready && me.profile;
+    var first = signedIn && me.profile.full_name ? String(me.profile.full_name).split(' ')[0] : '';
+    var top = signedIn && me.staff
+      ? band('Welcome', first ? 'Hi ' + first : 'Welcome back', 'Start a live session or check your classes on the trainer page.', h('div', { class: 'cta' }, h('a', { class: 'btn', href: '/teach' }, 'Open the trainer page')))
+      : signedIn || (me && me.ready)
+        ? band('Welcome', first ? 'Hi ' + first : 'Welcome', 'Got a code from your trainer? Type it here to join your class or mark attendance.', codeBox())
+        : band('Welcome', 'Welcome to the classroom', 'Short lessons, live quizzes and XP as you learn.', null);
     return [
-      band('Welcome', 'Level up your skills. No cap.', 'Bite-sized lessons, games, streaks and badges. Learn real skills and actually enjoy it.',
-        h('div', { class: 'cta' }, h('button', { class: 'btn', onClick: function () { var e = document.getElementById('programs'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } }, 'Pick a program'), h('a', { class: 'btn ghost', href: '#arcade' }, '\uD83C\uDFAE Play the arcade'))),
-      h('div', { class: 'wrap wide section' }, h('div', { class: 'pq' }, LMS.gam.playerCard(), LMS.gam.quoteCard()), classesSection(), h('div', { id: 'programs' }, groups(progs, cards)),
+      top,
+      h('div', { class: 'wrap wide section' }, classesSection(), h('div', { id: 'programs' }, groups(progs, cards)), h('div', { class: 'pq one' }, LMS.gam.playerCard()),
         h('p', { class: 'muted', id: 'syncnote' }, LMS.sync ? LMS.sync.note() : 'Your progress is saved in this browser on this device. Use the same browser to pick up where you stopped.'))
     ];
   }

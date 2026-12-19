@@ -103,3 +103,15 @@ On the class page, pick the month and press **Download attendance CSV**: one row
 ## Notes
 - Times (start, +5 minutes, end) use the database clock, so a laptop with the wrong time cannot cut a session short.
 - A session can stay open for at most 12 hours.
+
+# Phase 5: admin and trainer logins, trainer requests, one code for students
+
+## What it does
+- **Admin login:** `classroom.dakshlearning.com/admin`. **Trainer login:** `classroom.dakshlearning.com/trainer`. Both use Google sign-in and go to the trainer page. The student sign-in page links to both.
+- **Trainer requests:** a new trainer signs in at /trainer and presses **Request trainer access**. They never see the student profile form. The admin sees the request under **Trainers** (the menu shows the count) and presses **Approve** or **Decline**. Approve makes them a trainer.
+- **One code for students:** the home page has one box. A class code (like DGMC-FMA-26) joins the class. The 6-character code on the projector marks attendance, and if the student is not in that class yet, it adds them to it (open classes only). So in a lecture, sign-in plus the code on the screen is all a student needs, after the one-time profile.
+- The Arcade tab is gone from the top bar. Lessons, XP and the leaderboard stay.
+
+## Set it up
+1. Merge the pull request.
+2. Run `supabase/migrations/20261223000000_phase5_access.sql` once in the SQL Editor. Until it runs, trainer requests show "not switched on yet" and live codes still need the class code first.

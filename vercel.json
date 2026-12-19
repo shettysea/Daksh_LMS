@@ -1,9 +1,36 @@
 {
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "/login.html?as=admin",
+      "permanent": false
+    },
+    {
+      "source": "/trainer",
+      "destination": "/login.html?as=trainer",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/join", "destination": "/join.html" },
-    { "source": "/join/:code", "destination": "/join.html" },
-    { "source": "/teach", "destination": "/teach.html" },
-    { "source": "/here", "destination": "/here.html" },
-    { "source": "/here/:code", "destination": "/here.html" }
+    {
+      "source": "/join",
+      "destination": "/join.html"
+    },
+    {
+      "source": "/join/:code",
+      "destination": "/join.html"
+    },
+    {
+      "source": "/teach",
+      "destination": "/teach.html"
+    },
+    {
+      "source": "/here",
+      "destination": "/here.html"
+    },
+    {
+      "source": "/here/:code",
+      "destination": "/here.html"
+    }
   ]
 }
