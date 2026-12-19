@@ -73,3 +73,33 @@ Before step 2 the page still opens and shows classes and rosters, but creating o
 ## Notes
 - Trainers see every class and every student, across colleges. Faculty logins that see only their own college are a later phase.
 - CSV files open in Excel and Google Sheets. Cells starting with = + - @ get a leading ' so they never run as formulas.
+
+# Phase 4: live sessions, attendance and questions
+
+## Switch it on
+1. Phase 3 must be switched on first.
+2. Supabase > project **Classroom** > SQL Editor > New query.
+3. Paste the whole of `supabase/migrations/20261222000000_phase4_live.sql` and click Run.
+4. Table Editor should now show `sessions`, `attendance`, `polls`, `poll_answers` and `session_attempts`.
+
+Until this runs, the class pages show "Live sessions are not switched on yet" and `/here` tells students the same.
+
+## In the lecture
+1. Trainer page > the class > **Start session** (or the **Live** tab). Pick how long students can mark (10 minutes is the default) and whether the code changes every minute (default) or stays the same.
+2. The screen shows a 6-character code, a QR code and `classroom.dakshlearning.com/here`. Press **Full screen** and put it on the projector.
+3. Students scan the QR, or open the classroom and type the code under **In a lecture now?**. They must be signed in, have a profile and have joined that class.
+4. The head count updates every few seconds. **+5 minutes**, **+15 minutes** and **End attendance** change the window. Mark someone present or absent by hand in **Who is here**.
+5. **Questions:** add a question with 2 to 6 answers (and the correct letter, if there is one), then **Ask now**. Students who are marked present see it on their phone. **Close and show answer** shows the right answer and the result bars to everyone. One question is open at a time.
+
+## Attendance sheet for the college
+On the class page, pick the month and press **Download attendance CSV**: one row per student (roll number, name, college, course, year), one P or A column per session, then present, total and %. It feeds the college sheets; it does not replace them.
+
+## How the code is protected
+- The code changes every minute, worked out on the database from a secret that is never sent to any browser. A photo of the screen sent to a friend at home stops working within about two minutes (unless you picked one code for the whole session).
+- A code only works while the session is open, and only for students in that class.
+- 10 wrong codes in 15 minutes blocks a student from trying again for a while.
+- A student cannot mark anyone else present, and cannot see other students' answers.
+
+## Notes
+- Times (start, +5 minutes, end) use the database clock, so a laptop with the wrong time cannot cut a session short.
+- A session can stay open for at most 12 hours.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mark attendance | Daksh Learning Classroom</title>
+<meta name="theme-color" content="#04045e">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/card.css">
+<link rel="stylesheet" href="/teach.css">
+</head>
+<body>
+<!-- Served at /here/CODE (see vercel.json) and /here. Phase 4: live session attendance and polls. Keep every path absolute. -->
+<main class="card">
+  <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
+  <h1 id="title">Mark attendance</h1>
+
+  <div id="loading"><p class="center">Checking the code…</p></div>
+
+  <form id="form" class="hidden" novalidate>
+    <p class="center">Type the 6-character code on your trainer's screen. It changes every minute.</p>
+    <label>Attendance code<input id="code" class="codein" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" inputmode="text" required></label>
+    <button class="btn" id="go" type="submit">Mark me present</button>
+  </form>
+
+  <div id="done" class="hidden">
+    <div class="classbox"><b id="ctitle"></b><span id="cmeta"></span></div>
+    <section id="poll" aria-live="polite"></section>
+    <a class="btn ghost" id="open" href="/">Open my class</a>
+  </div>
+
+  <div class="msg" id="msg" role="status"></div>
+  <div class="fine"><a href="/">Back to the classroom</a></div>
+</main>
+<script src="/brand.js"></script>
+<script>document.getElementById('logo').src = BRAND.logo;</script>
+<script src="/auth-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth.js"></script>
+<script src="/classes.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), msg = $('msg'), go = $('go'), pollBox = $('poll');
+  function clean(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
+  var m = location.pathname.match(/^\/here\/([^\/?#]+)/);
+  var code = clean(m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('code'));
+  var here = '/here' + (code ? '/' + encodeURIComponent(code) : '');
+  var sessionId = null, timer = null, lastPollKey = '', started = Date.now();
+
+  function db() { return DLAuth.client(); }
+  function show(id) { ['loading', 'form', 'done'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
+  function askCode(text) {
+    show('form'); $('code').value = ''; msg.textContent = text || '';
+    $('code').focus();
+    // The code changes every minute, so never leave an old one in the address bar.
+    try { history.replaceState(null, '', '/here'); } catch (e) { }
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var WHY = {
+    code_wrong: 'That code did not match a live session. The code changes every minute, so type the one on the screen now.',
+    too_many_tries: 'Too many wrong codes. Wait 15 minutes, or ask your trainer to mark you present.',
+    no_profile: '',
+    not_signed_in: 'Please sign in again.'
+  };
+
+  function tryMark() {
+    show('loading'); go.disabled = true;
+    db().rpc('mark_attendance', { p_code: code }).then(function (r) {
+      go.disabled = false;
+      if (r.error) {
+        if (/mark_attendance|function|schema cache/i.test(r.error.message || '')) return askCode('Live attendance is not switched on yet. Ask your trainer.');
+        return askCode('Could not reach the classroom. Check your connection and try again.');
+      }
+      var d = r.data || {};
+      if (d.ok) return present(d);
+      if (d.error === 'no_profile') return location.replace('/profile.html?next=' + encodeURIComponent(here));
+      if (d.error === 'not_signed_in') return location.replace('/login.html?next=' + encodeURIComponent(here));
+      if (d.error === 'not_in_class') {
+        askCode('This session is for ' + (d.class_title || 'another class') + ', and you have not joined that class. Ask your trainer for its class code, join it, then type the attendance code again.');
+        return;
+      }
+      askCode(WHY[d.error] || 'That did not work. Try again.');
+    }, function () { go.disabled = false; askCode('Could not reach the classroom. Check your connection and try again.'); });
+  }
+
+  function present(d) {
+    sessionId = d.session_id;
+    $('title').textContent = d.already ? 'You are already marked present' : 'You are marked present';
+    $('ctitle').textContent = d.class_title || d.class_code || 'Your class';
+    var t = new Date(d.marked_at || Date.now());
+    $('cmeta').textContent = [d.session_title, d.class_code, 'at ' + t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ');
+    $('open').href = '/#' + encodeURIComponent(d.program_id || 'home');
+    msg.textContent = ''; show('done');
+    try { history.replaceState(null, '', '/here'); } catch (e) { }
+    pollBox.replaceChildren(el('p', 'note center', 'Keep this page open. Your trainer\'s questions show up here.'));
+    tick();
+  }
+
+  // Check for a question every few seconds while the page is open, for up to 4 hours.
+  function tick() {
+    clearTimeout(timer);
+    if (!sessionId || Date.now() - started > 4 * 3600 * 1000) return;
+    if (document.hidden) { timer = setTimeout(tick, 15000); return; }
+    db().rpc('live_poll', { p_session: sessionId }).then(function (r) {
+      var d = r.data || {};
+      if (!r.error && d.ok) paint(d.poll);
+      timer = setTimeout(tick, 4000);
+    }, function () { timer = setTimeout(tick, 10000); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && sessionId) tick(); });
+
+  function paint(p) {
+    if (!p) {
+      if (lastPollKey !== 'none') { lastPollKey = 'none'; pollBox.replaceChildren(el('p', 'note center', 'Keep this page open. Your trainer\'s questions show up here.')); }
+      return;
+    }
+    var key = p.id + p.status + p.my_choice + JSON.stringify(p.counts || {});
+    if (key === lastPollKey) return;
+    lastPollKey = key;
+    var box = [el('h2', null, p.status === 'open' ? 'Question' : 'Results'), el('p', null, p.question)];
+    if (p.status === 'open') {
+      var opts = el('div', 'opts');
+      (p.options || []).forEach(function (o, i) {
+        var b = el('button', null, String.fromCharCode(65 + i) + '. ' + o);
+        b.type = 'button'; b.setAttribute('aria-pressed', p.my_choice === i ? 'true' : 'false');
+        b.addEventListener('click', function () { answer(p.id, i); });
+        opts.appendChild(b);
+      });
+      box.push(opts, el('p', 'note center', p.my_choice == null ? 'Tap your answer. You can change it until your trainer closes the question.' : 'Answer saved. You can change it until the question closes.'));
+    } else {
+      var total = 0, counts = p.counts || {};
+      Object.keys(counts).forEach(function (k) { total += counts[k]; });
+      var bars = el('div', 'bars');
+      (p.options || []).forEach(function (o, i) {
+        var n = counts[i] || 0, pct = total ? Math.round(n * 100 / total) : 0;
+        var bar = el('div', 'bar' + (p.correct === i ? ' right' : ''));
+        var lab = el('div', 'lab'); lab.append(el('span', null, String.fromCharCode(65 + i) + '. ' + o + (p.correct === i ? ' (correct)' : '') + (p.my_choice === i ? ' (your answer)' : '')), el('span', null, pct + '%'));
+        var tr = el('div', 'track'), fill = el('div', 'fill'); fill.style.width = pct + '%'; tr.appendChild(fill);
+        bar.append(lab, tr); bars.appendChild(bar);
+      });
+      box.push(bars);
+    }
+    pollBox.replaceChildren.apply(pollBox, box);
+  }
+
+  function answer(pollId, i) {
+    db().rpc('answer_poll', { p_poll: pollId, p_choice: i }).then(function (r) {
+      var d = r.data || {};
+      if (r.error || !d.ok) { msg.textContent = d.error === 'poll_closed' ? 'That question just closed.' : 'Your answer did not save. Try again.'; }
+      else msg.textContent = '';
+      lastPollKey = ''; tick();
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    code = clean($('code').value);
+    if (code.length !== 6) { msg.textContent = 'The code has 6 letters and numbers.'; return; }
+    here = '/here/' + encodeURIComponent(code);
+    tryMark();
+  });
+
+  DLClasses.me().then(function (me) {
+    if (!me.ready) {
+      if (!DLAuth.client() || !me.error) return location.replace('/login.html?next=' + encodeURIComponent(here));
+      show('form'); go.disabled = true;
+      msg.textContent = 'Live attendance is not switched on yet. Ask your trainer.';
+      return;
+    }
+    if (!me.profile) return location.replace('/profile.html?next=' + encodeURIComponent(here));
+    if (code.length === 6) tryMark(); else askCode(code ? 'The code has 6 letters and numbers.' : '');
+  });
+})();
+</script>
+</body>
+</html>

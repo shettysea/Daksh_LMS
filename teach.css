@@ -51,3 +51,10 @@ body.wide{display:block;padding:0 0 40px}
 .opts button{font:inherit;font-size:1.05rem;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid #2a2b8f;background:#03032f;color:#f1f2ff;cursor:pointer;min-height:50px}
 .opts button[aria-pressed="true"]{border-color:var(--gold);background:#1b1b6e}
 .opts button.right{border-color:#9be3bd}
+/* projecting: the stage fills the screen */
+body.projecting .tbar{display:none}
+#stagewrap:fullscreen{background:var(--navy,#04045e);overflow:auto}
+#stagewrap .proj{min-height:auto;padding:12px 0 18px}
+#stagewrap:fullscreen .proj{min-height:100vh}
+details summary{cursor:pointer;font-weight:700;color:var(--gold);margin:10px 0}
+.tmain textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #2a2b8f;background:#03032f;color:#f1f2ff}
