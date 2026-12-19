@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trainer page | Daksh Learning Classroom</title>
+<meta name="theme-color" content="#04045e">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/card.css">
+<link rel="stylesheet" href="/teach.css">
+</head>
+<body class="wide">
+<!-- Served at /teach (see vercel.json). Only trainers and admins see data here: the database refuses everyone else. -->
+<header class="tbar">
+  <img id="logo" alt="Daksh Learning logo" width="40" height="40">
+  <b>Trainer page</b>
+  <nav id="nav" aria-label="Trainer sections">
+    <a href="#classes">Classes</a>
+    <a href="#new">New class</a>
+    <a href="#trainers">Trainers</a>
+    <a href="/">Classroom</a>
+  </nav>
+</header>
+<main class="tmain" id="main" tabindex="-1">
+  <p class="muted">Loading…</p>
+</main>
+<script src="/brand.js"></script>
+<script>document.getElementById('logo').src = BRAND.logo;</script>
+<script src="/auth-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth.js"></script>
+<script src="/classes.js"></script>
+<script>
+/* programs.js registers programs with LMS.program; collect them without loading the whole classroom. */
+window.LMS = { programs: [], program: function (p) { this.programs.push(p); }, module: function () { }, lesson: function () { } };
+</script>
+<script src="/programs.js"></script>
+<script src="/teach.js"></script>
+</body>
+</html>

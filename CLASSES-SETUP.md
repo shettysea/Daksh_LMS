@@ -53,3 +53,23 @@ Until this runs, progress stays in each browser exactly as before. After it runs
 - Lesson notes stay on the device and are never uploaded.
 - On a shared computer, a second student who signs in starts from their own account's progress, not from the previous student's.
 - XP is worked out in the browser, so a student who edits their browser storage could inflate their own XP. Fine for motivation; don't use the leaderboard for marks.
+
+# Phase 3: the trainer page
+
+## Switch it on
+1. Supabase > project **Classroom** > SQL Editor > New query.
+2. Paste the whole of `supabase/migrations/20261221000000_phase3_trainer.sql` and click Run.
+3. Make sure your own account is admin (Phase 1, step 2). Then open `https://classroom.dakshlearning.com/teach`. Staff also see a **Trainer page** link under My classes.
+
+Before step 2 the page still opens and shows classes and rosters, but creating or changing anything is refused by the database.
+
+## What it does
+- **Classes:** every class with its code, college, batch, student count and status. Copy the join link or a ready WhatsApp message.
+- **New class:** pick program and college; the title and code fill in (like DGMC-FMA-26) and you can edit both. Add a college from the same page.
+- **One class:** close or reopen the code, change the code if the link leaked (the old link stops working, students already in keep access), switch the leaderboard on or off.
+- **Students:** roster with roll number, college, course and year, join date, and (after Phase 2) XP, lessons done, streak and last active. Filter by college, download CSV for college reports, remove a student.
+- **Trainers:** admins give or remove trainer access by the email the person signs in with. They must sign in once and fill in their profile first.
+
+## Notes
+- Trainers see every class and every student, across colleges. Faculty logins that see only their own college are a later phase.
+- CSV files open in Excel and Google Sheets. Cells starting with = + - @ get a leading ' so they never run as formulas.

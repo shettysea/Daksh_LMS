@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/join", "destination": "/join.html" },
-    { "source": "/join/:code", "destination": "/join.html" }
+    { "source": "/join/:code", "destination": "/join.html" },
+    { "source": "/teach", "destination": "/teach.html" }
   ]
 }
