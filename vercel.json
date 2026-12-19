@@ -2,6 +2,8 @@
   "rewrites": [
     { "source": "/join", "destination": "/join.html" },
     { "source": "/join/:code", "destination": "/join.html" },
-    { "source": "/teach", "destination": "/teach.html" }
+    { "source": "/teach", "destination": "/teach.html" },
+    { "source": "/here", "destination": "/here.html" },
+    { "source": "/here/:code", "destination": "/here.html" }
   ]
 }

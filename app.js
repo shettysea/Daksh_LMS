@@ -181,6 +181,18 @@
     return h('form', { class: 'joinbox', onSubmit: go }, inp, h('button', { class: 'btn', type: 'submit' }, 'Join class'));
   }
 
+  // Phase 4: the 6-character code shown on the projector during a lecture.
+  function hereBox() {
+    var inp = h('input', { type: 'text', class: 'codein', placeholder: 'code on the screen', 'aria-label': 'Attendance code', maxlength: '8', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', inputmode: 'text' });
+    function go(e) {
+      if (e) e.preventDefault();
+      var code = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code) location.href = '/here/' + encodeURIComponent(code);
+      else inp.focus();
+    }
+    return h('form', { class: 'joinbox', onSubmit: go }, inp, h('button', { class: 'btn', type: 'submit' }, 'Mark attendance'));
+  }
+
   function classesSection() {
     var me = LMS.me;
     if (me === undefined) return h('p', { class: 'muted' }, 'Loading your classes\u2026');
@@ -195,6 +207,7 @@
       h('h2', null, 'My classes'),
       list.length ? h('div', { class: 'progs' }, list) : h('p', { class: 'muted' }, me.staff ? 'You have not joined any class. As a trainer you can see every program.' : 'You have not joined a class yet. Ask your trainer for the class code or join link.'),
       leaderboardBox(me.classes),
+      me.classes.length ? h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'In a lecture now?'), hereBox()) : null,
       h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'Got a class code?'), joinBox()),
       h('p', { class: 'muted small' }, h('a', { href: '/profile.html?next=%2F' }, 'Edit my profile'), me.staff ? [' \u00b7 ', h('a', { href: '/teach' }, 'Trainer page')] : null));
   }
