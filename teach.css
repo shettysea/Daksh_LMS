@@ -58,3 +58,8 @@ body.projecting .tbar{display:none}
 #stagewrap:fullscreen .proj{min-height:100vh}
 details summary{cursor:pointer;font-weight:700;color:var(--gold);margin:10px 0}
 .tmain textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #2a2b8f;background:#03032f;color:#f1f2ff}
+
+/* Signed-in account line on the trainer request view */
+.acct{font-size:.9rem;margin:.25rem 0 .75rem;opacity:.85}
+.acct b{font-weight:600}
+.acct a{color:var(--gold,#f5b700)}

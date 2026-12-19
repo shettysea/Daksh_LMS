@@ -22,10 +22,22 @@
     var c = client(); if (!c) return Promise.reject(new Error('Auth is not configured yet'));
     return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/login.html', queryParams: { prompt: 'select_account' } } });
   }
-  function signOut() {
+  function signOut(to) {
     var c = client();
     setCookie(null);
-    return (c ? c.auth.signOut() : Promise.resolve()).then(function () { location.replace('/login.html'); });
+    var dest = (typeof to === 'string' && /^\/login\.html(\?|$)/.test(to)) ? to : '/login.html';
+    return (c ? c.auth.signOut() : Promise.resolve()).then(function () { location.replace(dest); });
+  }
+  // "Signed in as name@x.com. Use another account" line, for pages that show who is signed in.
+  function accountLine(user, loginPath) {
+    var p = document.createElement('p'); p.className = 'acct';
+    p.appendChild(document.createTextNode('Signed in as '));
+    var b = document.createElement('b'); b.textContent = (user && user.email) || 'this Google account'; p.appendChild(b);
+    p.appendChild(document.createTextNode('. '));
+    var a = document.createElement('a'); a.href = loginPath || '/login.html'; a.textContent = 'Use another account';
+    a.addEventListener('click', function (e) { e.preventDefault(); signOut(loginPath || '/login.html'); });
+    p.appendChild(a);
+    return p;
   }
   function userChip(user) {
     var top = document.querySelector('header.top'); if (!top || document.getElementById('dlUser')) return;
@@ -34,7 +46,7 @@
     var wrap = document.createElement('div'); wrap.id = 'dlUser'; wrap.className = 'dluser';
     if (meta.avatar_url) { var im = document.createElement('img'); im.src = meta.avatar_url; im.alt = ''; im.referrerPolicy = 'no-referrer'; wrap.appendChild(im); }
     var s = document.createElement('span'); s.textContent = name; wrap.appendChild(s);
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Log out'; b.addEventListener('click', signOut); wrap.appendChild(b);
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Log out'; b.addEventListener('click', function () { signOut(); }); wrap.appendChild(b);
     top.appendChild(wrap);
   }
   // Classroom guard: runs on index.html
@@ -51,5 +63,5 @@
       else { setCookie(s); }
     });
   }
-  window.DLAuth = { client: client, signIn: signIn, signOut: signOut, setCookie: setCookie, guard: guard };
+  window.DLAuth = { client: client, signIn: signIn, signOut: signOut, accountLine: accountLine, setCookie: setCookie, guard: guard };
 })();

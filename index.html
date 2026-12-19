@@ -554,6 +554,9 @@ a.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shc)}
   setTimeout(function () { set({ ready: false }); }, 8000);
   DLClasses.me().then(function (me) {
     if (me.ready && !me.profile) { location.replace('/profile.html?next=' + encodeURIComponent('/' + location.hash)); return; }
+    // Right after a plain sign-in, admins and trainers go to the trainer page. The Trainer tab brings them back later.
+    var fresh = false; try { fresh = sessionStorage.getItem('dl-fresh') === '1'; sessionStorage.removeItem('dl-fresh'); } catch (e) { }
+    if (fresh && me.staff && !location.hash) { location.replace('/teach'); return; }
     set(me);
     if (LMS.sync) LMS.sync.start(me);
   }, function () { set({ ready: false }); });
