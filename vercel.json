@@ -1,4 +1,9 @@
 {
+  "redirects": [
+    { "source": "/admin", "destination": "/teach", "permanent": false },
+    { "source": "/trainer", "destination": "/teach", "permanent": false },
+    { "source": "/staff", "destination": "/teach", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/join", "destination": "/join.html" },
     { "source": "/join/:code", "destination": "/join.html" },

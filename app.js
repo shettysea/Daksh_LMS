@@ -165,6 +165,8 @@
   LMS.setMe = function (me) {
     LMS.me = me || { ready: false };
     LMS.allowed = window.DLClasses ? DLClasses.allowedPrograms(LMS.me) : null;
+    var tl = document.getElementById('teachLink');
+    if (tl) tl.hidden = !(LMS.me && LMS.me.staff);
     route();
   };
   function allowed(pid) { return !LMS.allowed || LMS.allowed.indexOf(pid) >= 0; }

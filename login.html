@@ -54,21 +54,22 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
 <main class="card">
   <img id="logo" alt="Daksh Learning logo" width="72" height="72">
   <div class="brand">Daksh Learning</div>
-  <h1>Welcome to the classroom</h1>
-  <p>Sign in with Google to start learning, track your XP and keep your streak alive.</p>
-  <ul class="about">
+  <h1 id="title">Welcome to the classroom</h1>
+  <p id="lead">Sign in with Google to start learning, track your XP and keep your streak alive.</p>
+  <ul class="about" id="about">
     <li>Hands-on data analytics lessons for students and working professionals.</li>
     <li>Live polls, quizzes and games in every class, with XP and streaks as you go.</li>
   </ul>
-  <p class="by">Taught by <strong>Ashish Shetty</strong>, data analytics trainer</p>
+  <p class="by" id="by">Taught by <strong>Ashish Shetty</strong>, data analytics trainer</p>
   <div id="inapp"></div>
   <button class="gbtn" id="go" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
     <span>Continue with Google</span>
   </button>
   <div class="msg" id="msg" role="status"></div>
-  <div class="fine">New here? Signing in creates your account automatically.</div>
+  <div class="fine" id="fine">New here? Signing in creates your account automatically.</div>
   <div class="help" id="help">Trouble signing in? Ask your trainer.</div>
+  <div class="links" id="staffLink"><a href="/login.html?next=%2Fteach">Trainer or admin login</a></div>
   <div class="links"><a href="/privacy.html">Privacy policy</a><span aria-hidden="true">·</span><a href="/terms.html">Terms of use</a></div>
 </main>
 <script>
@@ -82,6 +83,19 @@ p{margin:0 0 18px;color:#b4b7e6;line-height:1.5}
   if (HELP.email) parts.push('<a href="mailto:' + HELP.email + '?subject=Daksh%20Learning%20sign-in%20help">email us</a>');
   if (HELP.whatsapp) parts.push('<a href="https://wa.me/' + HELP.whatsapp + '" rel="noopener">WhatsApp us</a>');
   if (parts.length) el.innerHTML = 'Trouble signing in? ' + parts.join(' or ') + '.';
+})();
+</script>
+<script>
+// Trainer and admin sign-in: /login.html?next=/teach (also /admin, /trainer and /staff, which go to /teach).
+(function () {
+  var n = new URLSearchParams(location.search).get('next') || '';
+  if (!/^\/(teach|admin|trainer|staff)(\/|\?|#|$)/.test(n)) return;
+  document.title = 'Trainer and admin login | Daksh Learning Classroom';
+  document.getElementById('title').textContent = 'Trainer and admin login';
+  document.getElementById('lead').textContent = 'Sign in with the Google account that has trainer or admin access. You will go straight to the trainer page.';
+  ['about', 'by', 'fine'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; });
+  var sl = document.getElementById('staffLink');
+  sl.innerHTML = '<a href="/login.html">Student login</a>';
 })();
 </script>
 <script src="inapp.js"></script>
