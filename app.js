@@ -194,8 +194,22 @@
     return h('div', { id: 'myclasses' },
       h('h2', null, 'My classes'),
       list.length ? h('div', { class: 'progs' }, list) : h('p', { class: 'muted' }, me.staff ? 'You have not joined any class. As a trainer you can see every program.' : 'You have not joined a class yet. Ask your trainer for the class code or join link.'),
+      leaderboardBox(me.classes),
       h('div', { class: 'joinrow' }, h('span', { class: 'muted' }, 'Got a class code?'), joinBox()),
       h('p', { class: 'muted small' }, h('a', { href: '/profile.html?next=%2F' }, 'Edit my profile')));
+  }
+
+  // Phase 2: top students by XP in one of my classes. Hidden until the database has the leaderboard.
+  function leaderboardBox(classes) {
+    if (!LMS.sync || !LMS.sync.leaderboard || !classes || !classes.length) return null;
+    var board = h('div', { class: 'lbbox', hidden: true });
+    var pick = classes.length > 1 ? h('select', { class: 'lbpick', 'aria-label': 'Class for the leaderboard', onChange: function () { LMS.sync.leaderboard(board, pick.value); } },
+      classes.map(function (k) { return h('option', { value: k.id }, k.code); })) : null;
+    var wrap = h('section', { class: 'lbwrap', 'aria-label': 'Class leaderboard', hidden: true },
+      h('div', { class: 'lbhead' }, h('h3', null, '\uD83C\uDFC6 Class leaderboard'), pick), board);
+    new MutationObserver(function () { wrap.hidden = board.hidden; }).observe(board, { attributes: true, attributeFilter: ['hidden'] });
+    LMS.sync.leaderboard(board, classes[0].id);
+    return wrap;
   }
 
   LMS.band = band;
@@ -212,7 +226,7 @@
       band('Welcome', 'Level up your skills. No cap.', 'Bite-sized lessons, games, streaks and badges. Learn real skills and actually enjoy it.',
         h('div', { class: 'cta' }, h('button', { class: 'btn', onClick: function () { var e = document.getElementById('programs'); if (e) e.scrollIntoView({ behavior: 'smooth' }); } }, 'Pick a program'), h('a', { class: 'btn ghost', href: '#arcade' }, '\uD83C\uDFAE Play the arcade'))),
       h('div', { class: 'wrap wide section' }, h('div', { class: 'pq' }, LMS.gam.playerCard(), LMS.gam.quoteCard()), classesSection(), h('div', { id: 'programs' }, groups(progs, cards)),
-        h('p', { class: 'muted' }, 'Your progress is saved in this browser on this device. Use the same browser to pick up where you stopped.'))
+        h('p', { class: 'muted', id: 'syncnote' }, LMS.sync ? LMS.sync.note() : 'Your progress is saved in this browser on this device. Use the same browser to pick up where you stopped.'))
     ];
   }
 
