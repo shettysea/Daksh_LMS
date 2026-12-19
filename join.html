@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Join a class | Daksh Learning Classroom</title>
+<meta name="theme-color" content="#04045e">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/card.css">
+</head>
+<body>
+<!-- Served at /join/CODE (see vercel.json) and /join.html. Keep every path absolute. -->
+<main class="card">
+  <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
+  <h1 id="title">Join your class</h1>
+
+  <div id="loading"><p class="center">Checking your class code…</p></div>
+
+  <form id="form" class="hidden" novalidate>
+    <p class="center">Enter the class code your trainer shared, like DGMC-AIBA-26.</p>
+    <label>Class code<input id="code" class="codein" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required></label>
+    <button class="btn" id="go" type="submit">Join class</button>
+  </form>
+
+  <div id="done" class="hidden">
+    <div class="classbox"><b id="ctitle"></b><span id="cmeta"></span></div>
+    <a class="btn" id="open" href="/">Open my class</a>
+  </div>
+
+  <div class="msg" id="msg" role="status"></div>
+  <div class="fine"><a href="/">Back to the classroom</a></div>
+</main>
+<script src="/brand.js"></script>
+<script>document.getElementById('logo').src = BRAND.logo;</script>
+<script src="/auth-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/auth.js"></script>
+<script src="/classes.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), msg = $('msg'), go = $('go');
+  var m = location.pathname.match(/^\/join\/([^\/?#]+)/);
+  var code = DLClasses.cleanCode(m ? decodeURIComponent(m[1]) : (new URLSearchParams(location.search).get('code') || ''));
+  var here = '/join' + (code ? '/' + encodeURIComponent(code) : '');
+
+  function show(id) { ['loading', 'form', 'done'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
+  function askCode(text) { show('form'); $('code').value = code; msg.textContent = text || ''; if (!code) $('code').focus(); }
+
+  function joined(d) {
+    var k = d['class'] || {};
+    $('title').textContent = d.already ? 'You are already in this class' : 'You are in!';
+    $('ctitle').textContent = k.title || k.code || 'Your class';
+    $('cmeta').textContent = [k.college, k.batch, k.code].filter(Boolean).join(' · ');
+    $('open').href = '/#' + encodeURIComponent(k.program_id || 'home');
+    msg.textContent = ''; show('done');
+  }
+
+  function tryJoin() {
+    show('loading'); go.disabled = true;
+    DLClasses.join(code).then(function (d) {
+      go.disabled = false;
+      if (d.ok) return joined(d);
+      if (d.error === 'no_profile') return location.replace('/profile.html?next=' + encodeURIComponent(here));
+      askCode(d.message);
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    code = DLClasses.cleanCode($('code').value);
+    if (!code) { msg.textContent = 'Type the class code first.'; return; }
+    here = '/join/' + encodeURIComponent(code);
+    try { history.replaceState(null, '', here); } catch (err) { }
+    tryJoin();
+  });
+
+  DLClasses.me().then(function (me) {
+    if (!me.ready) {
+      if (!DLAuth.client() || !me.error) return location.replace('/login.html?next=' + encodeURIComponent(here));
+      show('form'); go.disabled = true;
+      msg.textContent = 'Class codes are not switched on yet. Ask your trainer.';
+      return;
+    }
+    if (!me.profile) return location.replace('/profile.html?next=' + encodeURIComponent(here));
+    if (code) tryJoin(); else askCode();
+  });
+})();
+</script>
+</body>
+</html>
