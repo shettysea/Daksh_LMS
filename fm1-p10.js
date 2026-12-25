@@ -32,7 +32,7 @@ LMS.lesson('fm1', {
         { q: 'How do you convert part-worths into importance?', a: "<p>Take the max minus min part-worth within each attribute, divide each range by the total of all ranges and multiply by 100.</p>" },
         { q: 'In Practical 5, how do you evaluate the recommender?', a: "<p>Hold out some known interactions, recommend top K, then compute Precision@K and Recall@K against the held-out items.</p>" }
       ] },
-      { t: 'quiz', id: 'fm1p10-quiz', title: 'Lesson 10 quiz', questions: [
+      { t: 'quiz', id: 'fm1p10-quiz', title: 'Lesson 11 quiz', questions: [
         { q: 'Which library gives apriori and association_rules?', options: ['Surprise', 'mlxtend', 'Seaborn', 'NumPy'], answer: 1, why: 'mlxtend.frequent_patterns.' },
         { q: 'In RFM code, why use labels=[5,4,3,2,1] for Recency?', options: ['Bug', 'Fewer days should score higher', 'qcut requires it', 'To sort'], answer: 1, why: 'Recent customers are the best.' },
         { q: 'The coefficient on log(Price) in a log-log demand regression is:', options: ['Revenue', 'Markup', 'Price elasticity', 'Lift'], answer: 2, why: 'It is the percent change in quantity per percent change in price.' },
