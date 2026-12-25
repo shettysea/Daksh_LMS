@@ -8,7 +8,7 @@ LMS.program({
 });
 LMS.program({
   id: 'fma', group: 'Business and finance analytics', title: 'Finance and Marketing Analytics',
-  blurb: 'M.Sc. AI and Business Analytics. Customer intelligence, segmentation, pricing, marketing mix and recommender systems, with Indian brand examples and Python practicals.',
+  blurb: 'M.Sc. AI and Business Analytics. Three modules: marketing analytics and customer intelligence, customer behaviour and campaign analytics, and time series analytics in finance and marketing, with Indian examples and Python practicals.',
   level: 'Postgraduate'
 });
 LMS.program({ id: 'peg', soon: true, group: 'Foundation programmes', title: 'Prompt Engineering and Generative AI',

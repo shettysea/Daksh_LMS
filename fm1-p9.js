@@ -63,7 +63,7 @@ LMS.lesson('fm1', {
         { q: 'Explain collaborative filtering and matrix factorisation (SVD and ALS) (8 to 10 marks).', a: "<p>Describe the user-item matrix, user-based and item-based neighbourhood methods with cosine similarity and the weighted-average prediction. Then explain latent factors, R = P x Q^T, SVD by gradient descent on observed ratings and ALS alternating least squares. Close with limits.</p>" },
         { q: 'Why do item-based systems suit Amazon?', a: "<p>Item similarities are stable and can be precomputed, and there are far more users than items.</p>" }
       ] },
-      { t: 'quiz', id: 'fm1p9-quiz', title: 'Lesson 9 quiz', questions: [
+      { t: 'quiz', id: 'fm1p9-quiz', title: 'Lesson 10 quiz', questions: [
         { type: 'num', q: '10 items shown, 4 relevant, 8 relevant overall. Precision@10?', answer: 0.4, tol: 0.01, why: '4 / 10.' },
         { type: 'num', q: '10 items shown, 4 relevant, 8 relevant overall. Recall@10?', answer: 0.5, tol: 0.01, why: '4 / 8.' },
         { q: 'Which fixes the new item cold start best?', options: ['User-based CF', 'Content-based features', 'More ratings later only', 'Higher K'], answer: 1, why: 'Features exist before any rating does.' },
