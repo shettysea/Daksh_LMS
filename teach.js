@@ -31,7 +31,10 @@
   T.h = h;
   function db() { return DLAuth.client(); }
   T.db = db;
-  function show(nodes) { main.replaceChildren.apply(main, [].concat(nodes)); }
+  // replaceChildren turns null into the text "null", so drop empty slots first.
+  function fill(el) { el.replaceChildren.apply(el, [].slice.call(arguments, 1).reduce(function (a, n) { return a.concat(n); }, []).filter(function (n) { return n != null && n !== false; })); }
+  T.fill = fill;
+  function show(nodes) { fill(main, nodes); }
   T.show = show;
   function msg(text, ok) { return h('p', { class: 'msg' + (ok ? ' ok' : ''), role: 'status' }, text); }
   T.msg = msg;
@@ -280,7 +283,7 @@
         return [r.roll, r.name, r.email, r.college, r.course, r.year, k.code, fmtDate(r.joined)].concat(hasProg ? [r.xp, r.lessons, r.streak, fmtDate(r.active)] : []);
       })), T.safeName(k.code) + (filter.value ? '_' + T.safeName(filter.value) : '') + '_roster.csv');
     }
-    box.replaceChildren(h('div', { class: 'row' }, filter, h('button', { class: 'btn sm', type: 'button', onClick: download }, 'Download CSV')),
+    fill(box, h('div', { class: 'row' }, filter, h('button', { class: 'btn sm', type: 'button', onClick: download }, 'Download CSV')),
       hasProg ? null : h('p', { class: 'note' }, 'Progress columns appear once the Phase 2 setup file has run.'), tableBox, out);
     draw();
   }
