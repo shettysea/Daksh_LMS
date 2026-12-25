@@ -144,7 +144,7 @@ DLTeach.extend(function (T) {
     }
     function paintControls() {
       var live = isLive(s);
-      ctl.replaceChildren(
+      T.fill(ctl,
         h('span', null, h('b', null, k.code), ' \u00b7 ', s.title || 'Session', ' \u00b7 started ', hhmm(s.opens_at), ' ', live ? h('span', { class: 'pill live' }, 'Live') : h('span', { class: 'pill closed' }, 'Ended')),
         h('button', { class: 'btn sm', type: 'button', onClick: fullscreen }, 'Full screen'),
         live ? h('button', { class: 'btn sm ghost', type: 'button', onClick: function () { timeChange(5, false, 'Adding time'); } }, '+5 minutes') : null,

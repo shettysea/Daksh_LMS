@@ -1,5 +1,5 @@
 /* Trainer page (Phase 3) and live session screens (Phase 4). Builds on card.css. */
-body.wide{display:block;padding:0 0 40px}
+body.wide{display:block;place-items:normal;padding:0 0 40px}
 .tbar{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:3px solid var(--gold);background:#08084f;position:sticky;top:0;z-index:5}
 .tbar img{width:40px;height:40px;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:4px}
 .tbar b{color:var(--gold);font-size:1.05rem}
@@ -57,9 +57,28 @@ body.projecting .tbar{display:none}
 #stagewrap .proj{min-height:auto;padding:12px 0 18px}
 #stagewrap:fullscreen .proj{min-height:100vh}
 details summary{cursor:pointer;font-weight:700;color:var(--gold);margin:10px 0}
-.tmain textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid #2a2b8f;background:#03032f;color:#f1f2ff}
+.tmain textarea{width:100%;font:inherit;font-size:1rem;padding:10px;border-radius:10px;border:2px solid #2a2b8f;background:#03032f;color:#f1f2ff}
 
 /* Signed-in account line on the trainer request view */
 .acct{font-size:.9rem;margin:.25rem 0 .75rem;opacity:.85}
 .acct b{font-weight:600}
 .acct a{color:var(--gold,#f5b700)}
+
+/* Phones: header on two rows with a scrollable tab row, tighter panels and tables */
+@media (max-width:640px){
+  .tbar{flex-wrap:wrap;gap:8px 10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+  .tbar img{width:32px;height:32px;padding:3px}
+  .tbar nav{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tbar nav::-webkit-scrollbar{display:none}
+  .tbar nav a{flex:none;padding:6px 12px;border:2px solid #2a2b8f;border-radius:999px;font-size:.92rem;text-decoration:none}
+  .tbar nav a[aria-current="page"]{border-color:var(--gold);text-decoration:none}
+  .tmain{padding:14px 14px 24px}
+  .tmain h1{font-size:1.35rem}
+  .panel{padding:12px 14px;border-radius:12px}
+  .tbl{font-size:.86rem}
+  .tbl th,.tbl td{padding:7px 8px}
+  .row>.btn.sm{flex:1 1 auto}
+  .proj{padding:16px 8px}
+  .proj .meta{gap:16px;font-size:1rem}
+  .proj .meta b{font-size:1.3rem}
+}
