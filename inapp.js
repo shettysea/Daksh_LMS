@@ -10,8 +10,8 @@
   if (!inApp || !box) return;
 
   var url = location.href;
-  var css = 'margin:0 0 18px;padding:14px;border:2px solid #f0b84a;border-radius:12px;background:#03032f;text-align:left;font-size:.92rem;line-height:1.45;color:#f1f2ff';
-  var btn = 'display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:10px;border:3px solid #000;border-radius:10px;background:#f0b84a;color:#04045e;font:inherit;font-weight:800;text-decoration:none;cursor:pointer';
+  var css = 'margin:0 0 18px;padding:16px;border-radius:14px;background:#04045e;text-align:left;font-size:.92rem;line-height:1.5;color:#ffffff';
+  var btn = 'display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:10px;border:1.5px solid #ffffff;border-radius:999px;background:#ffffff;color:#04045e;font:inherit;font-weight:600;text-decoration:none;cursor:pointer';
   box.setAttribute('style', css);
   box.setAttribute('role', 'alert');
 
@@ -30,7 +30,7 @@
     box.appendChild(a);
   }
   var copy = document.createElement('button'); copy.type = 'button'; copy.textContent = 'Copy link';
-  copy.setAttribute('style', btn + ';background:transparent;color:#f1f2ff;border-color:#2a2b8f');
+  copy.setAttribute('style', btn + ';background:transparent;color:#ffffff;border-color:rgba(255,255,255,.5)');
   copy.addEventListener('click', function () {
     function done(ok) { copy.textContent = ok ? 'Link copied. Paste it in Chrome or Safari.' : url; }
     try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }

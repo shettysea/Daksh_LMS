@@ -246,7 +246,7 @@
       out);
 
     var rosterBox = h('div', { class: 'panel' }, h('p', { class: 'muted' }, 'Loading students…'));
-    show([h('p', null, h('a', { href: '#classes', style: 'color:var(--gold)' }, '\u2190 All classes')),
+    show([h('p', null, h('a', { href: '#classes', class: 'backlink' }, '\u2190 All classes')),
       h('h1', null, k.title), h('p', { class: 'muted' }, [progName(k.program_id), col ? col.name : 'Any college', k.batch].filter(Boolean).join(' \u00b7 ')),
       settings, T.classExtras ? T.classExtras(k) : null, h('h2', null, 'Students'), rosterBox]);
 
@@ -329,7 +329,7 @@
     var name = h('input', { maxlength: '120', autocomplete: 'name', value: (me.profile && me.profile.full_name) || meta.full_name || meta.name || '' });
     var org = h('input', { maxlength: '160', autocomplete: 'organization', placeholder: 'e.g. DGMC, Bhavans College' });
     var note = h('textarea', { maxlength: '300', rows: '3', placeholder: 'Which class or subject you teach' });
-    var out = h('div'), back = h('p', null, h('a', { href: '/', style: 'color:var(--gold)' }, 'Go to the student classroom'));
+    var out = h('div'), back = h('p', null, h('a', { href: '/', class: 'backlink' }, 'Go to the student classroom'));
     function send(e) {
       e.preventDefault();
       if (name.value.trim().length < 2) { out.replaceChildren(msg('Add your full name.')); name.focus(); return; }

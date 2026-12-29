@@ -131,7 +131,7 @@ DLTeach.extend(function (T) {
       h('div', { class: 'meta' }, h('div', null, nPresent, 'present'), h('div', null, left, 'left to mark'), h('div', { hidden: true }, changes, 'new code in'))));
     var ctl = h('div', { class: 'row' });
     var presentBox = h('div', { class: 'tblwrap' }), pollsBox = h('div');
-    T.show([h('p', null, h('a', { href: '#live', style: 'color:var(--gold)' }, '\u2190 Live sessions')), h('div', { id: 'stagewrap' }, stage), h('div', { class: 'panel' }, ctl, out),
+    T.show([h('p', null, h('a', { href: '#live', class: 'backlink' }, '\u2190 Live sessions')), h('div', { id: 'stagewrap' }, stage), h('div', { class: 'panel' }, ctl, out),
       h('h2', null, 'Questions'), h('div', { class: 'panel' }, pollsBox), h('h2', null, 'Who is here'), h('div', { class: 'panel' }, presentBox)]);
 
     function load() {
@@ -283,7 +283,7 @@ DLTeach.extend(function (T) {
       pollList.replaceChildren.apply(pollList, polls.map(function (p, n) {
         var c = counts[p.id] || {}, total = 0; Object.keys(c).forEach(function (x) { total += c[x]; });
         var showRight = p.status === 'closed';
-        return h('div', { class: 'panel', style: 'background:#03032f' },
+        return h('div', { class: 'panel inset' },
           h('div', { class: 'row' }, h('b', null, 'Q' + (n + 1) + '. ' + p.question), h('span', { class: 'pill ' + (p.status === 'open' ? 'live' : 'closed') }, p.status === 'open' ? 'Open' : p.status === 'closed' ? 'Closed' : 'Not asked yet')),
           p.status === 'draft' ? h('ol', { type: 'A' }, p.options.map(function (o, i) { return h('li', null, o + (p.correct === i ? ' (correct)' : '')); }))
             : h('div', { class: 'bars' }, p.options.map(function (o, i) {

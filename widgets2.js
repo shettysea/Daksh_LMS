@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var LMS = window.LMS, h = LMS.h, uid = LMS.uid, esc = LMS.esc || function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var PAL = ['var(--accent)', '#e0821f', '#17734a', '#b4235a', '#6d3ad1', '#0b8aa6'];
+  var PAL = ['var(--btn, #023ff9)', 'var(--yellow, #f0b84a)', 'var(--ink)', '#bcbcbc', '#17734a', '#b4235a']; // brand colours first
 
   /* ---------- helpers ---------- */
   function parseCSV(text) {

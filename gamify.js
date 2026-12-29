@@ -80,7 +80,7 @@
     var c = document.createElement('canvas'); c.className = 'confetti'; c.setAttribute('aria-hidden', 'true');
     var W = c.width = window.innerWidth, H = c.height = window.innerHeight, ctx = c.getContext('2d');
     document.body.append(c);
-    var cols = ['#f0b84a', '#023ff9', '#04045e', '#ffffff', '#bcbcbc', '#ff6b9d'];
+    var cols = ['#f0b84a', '#023ff9', '#04045e', '#ffffff', '#bcbcbc'];
     var ps = [], i;
     for (i = 0; i < 140; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
     var t0 = null;
