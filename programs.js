@@ -11,6 +11,11 @@ LMS.program({
   blurb: 'M.Sc. AI and Business Analytics. Three modules: marketing analytics and customer intelligence, customer behaviour and campaign analytics, and time series analytics in finance and marketing, with Indian examples and Python practicals.',
   level: 'Postgraduate'
 });
+LMS.program({
+  id: 'air', group: 'Research and academic skills', title: 'AI Tools for Research',
+  blurb: 'For anyone who does research or wants to, in any field. Use NotebookLM and LLMs such as Claude, ChatGPT and Gemini to read your sources, design a study, write the paper and get it published, with ready-to-use prompts and a habit of checking every claim.',
+  level: 'Faculty, scholars and postgraduates'
+});
 LMS.program({ id: 'peg', soon: true, group: 'Foundation programmes', title: 'Prompt Engineering and Generative AI',
   blurb: 'Use AI tools for study, content creation and career building. Finish with an AI-built resume, a LinkedIn profile and a no-code chatbot.' });
 LMS.program({ id: 'sql', soon: true, group: 'Foundation programmes', title: 'SQL for Data Analytics',
