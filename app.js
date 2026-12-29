@@ -139,8 +139,6 @@
 
   function band(fxLabel, title, lede, extra) {
     return h('section', { class: 'band' }, h('div', { class: 'wrap' + (fxLabel === 'Welcome' ? ' wide' : '') },
-      fxLabel === 'Welcome' ? h('img', { class: 'home-logo', src: BRAND.logo, alt: 'Daksh Learning logo' }) : null,
-      fxLabel === 'Welcome' ? h('div', { class: 'stickers', 'aria-hidden': 'true' }, h('span', { class: 's1' }, '\uD83D\uDD25'), h('span', { class: 's2' }, '\uD83D\uDCCA'), h('span', { class: 's3' }, '\uD83C\uDFAE'), h('span', { class: 's4' }, '\u2728'), h('span', { class: 's5' }, '\uD83E\uDDE0')) : null,
       h('div', { class: 'fx' }, h('b', null, 'fx'), fxLabel),
       h('h1', null, title), lede ? h('p', { class: 'lede' }, lede) : null, extra));
   }
@@ -218,6 +216,13 @@
   }
 
   LMS.band = band;
+
+  // Kit logo: colour version on light backgrounds, white version when the phone or laptop is in dark mode.
+  LMS.logoPic = function (kind) {
+    var full = kind === 'full', B = window.BRAND || {};
+    return h('picture', { class: 'dl-pic' }, h('source', { media: '(prefers-color-scheme: dark)', srcset: full ? B.fullWhite : B.symbolWhite }),
+      h('img', { class: 'dl-logo ' + (full ? 'full' : 'symbol'), src: full ? B.full : B.logo, alt: 'Daksh Learning', width: full ? 120 : 32, height: full ? 40 : 32 }));
+  };
 
   function viewHome() {
     var progs = LMS.me === undefined ? [] : visiblePrograms();
@@ -321,7 +326,8 @@
   function route() {
     var cur = parse();
     var nodes = cur.view === 'lesson' ? viewLesson(cur.lesson) : cur.view === 'module' ? viewModule(cur.mod) : cur.view === 'program' ? viewProgram(cur.prog) : cur.view === 'arcade' ? LMS.viewArcade(cur.game) : viewHome();
-    nodes.push(h('footer', { class: 'brandfoot' }, h('img', { src: BRAND.logo, alt: '' }), 'Daksh Learning'));
+    nodes.push(h('footer', { class: 'brandfoot' }, h('div', { class: 'wrap' }, h('div', { class: 'dl-rule', 'aria-hidden': 'true' }),
+      h('div', { class: 'fline' }, LMS.logoPic('full'), h('span', null, 'Classroom')))));
     app.replaceChildren.apply(app, nodes);
     wrapTables(app);
     var hasSide = cur.view === 'module' || cur.view === 'lesson';

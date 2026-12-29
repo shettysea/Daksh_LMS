@@ -1,29 +1,40 @@
-/* Shared look for the small standalone pages (join, profile). Matches login.html. */
-:root{--navy:#04045e;--blue:#023ff9;--gold:#f0b84a;--grey:#bcbcbc;--grid:#0d0d5c}
+/* Shared look for the small standalone pages (login, join, here, profile). Load /brand.css first.
+   Brand kit: white card on a navy to blue gradient, brand shapes cropped at the edges, logo top left, pill buttons. */
 *{box-sizing:border-box}
 html,body{min-height:100%}
-body{margin:0;background-color:#03032f;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;color:#f1f2ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-.card{width:100%;max-width:460px;background:#08084f;border:3px solid var(--gold);border-radius:18px;box-shadow:6px 6px 0 #000;padding:28px 24px 24px}
-.head{text-align:center}
-.head img{width:64px;height:64px;background:#fff;border:3px solid var(--gold);border-radius:50%;padding:7px}
-.brand{font-weight:800;letter-spacing:.02em;margin:8px 0 0;color:var(--gold);font-size:1rem}
-h1{font-size:1.5rem;line-height:1.25;margin:12px 0 8px;text-align:center}
-p{margin:0 0 16px;color:#b4b7e6;line-height:1.5}
-.center{text-align:center}
-label{display:block;margin:0 0 14px;font-size:.88rem;font-weight:700;color:#d6d8ff}
-label small{display:block;font-weight:400;color:var(--grey);margin-top:2px}
-input,select{display:block;width:100%;min-height:46px;margin-top:6px;padding:8px 12px;border:2px solid #2a2b8f;border-radius:10px;background:#03032f;color:#f1f2ff;font:inherit;font-size:1rem}
-input:focus,select:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
-.codein{text-transform:uppercase;letter-spacing:.06em;font-family:ui-monospace,Menlo,Consolas,monospace}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:6px;border:3px solid #000;border-radius:12px;background:var(--gold);color:#04045e;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:4px 4px 0 #000;text-decoration:none}
-.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+body{margin:0;background-color:#04045e;background-image:url(/brand/pattern-dark.svg),url(/brand/pattern-dark.svg),linear-gradient(120deg,#04045e 0%,#04045e 40%,#023ff9 100%);background-repeat:no-repeat;background-position:right -140px top -70px,left -150px bottom -80px,0 0;background-size:420px auto,380px auto,100% 100%;background-attachment:fixed;color:#04045e;font-family:var(--font);font-size:16px;line-height:1.6;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:24px 24px 22px;box-shadow:0 18px 48px rgba(4,4,94,.28)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.head .brand{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#4d4f86;font-weight:400}
+.brand{margin:0}
+h1{font-size:1.6rem;line-height:1.2;font-weight:500;letter-spacing:-.02em;margin:4px 0 8px;color:#04045e}
+p{margin:0 0 16px;color:#4d4f86;line-height:1.6}
+.center{text-align:left}
+label{display:block;margin:0 0 14px;font-size:.9rem;font-weight:600;color:#04045e}
+label small{display:block;font-weight:400;color:#6b6d99;margin-top:2px}
+input,select{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 14px;border:1.5px solid #d3d5ea;border-radius:12px;background:#f6f7fc;color:#04045e;font:inherit;font-size:1rem;font-weight:400}
+input:focus,select:focus{outline:3px solid rgba(2,63,249,.25);outline-offset:0;border-color:#023ff9;background:#fff}
+.codein{text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-mono);font-weight:500}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:8px;padding:10px 22px;border:0;border-radius:999px;background:#023ff9;color:#fff;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn:hover{background:#04045e}
+.btn:focus-visible{outline:3px solid #f0b84a;outline-offset:2px}
 .btn:disabled{opacity:.6;cursor:wait}
-.btn.ghost{background:transparent;color:#f1f2ff;border-color:#2a2b8f;box-shadow:none}
-.msg{min-height:1.3em;margin:12px 0 0;font-size:.92rem;color:#ffb4b4}
-.ok{color:#9be3bd}
-.classbox{margin:6px 0 18px;padding:14px 16px;border:2px solid var(--gold);border-radius:12px;background:#03032f}
-.classbox b{display:block;font-size:1.1rem;color:#fff}
-.classbox span{display:block;color:#b4b7e6;font-size:.9rem;margin-top:2px}
-.fine{margin:14px 0 0;font-size:.8rem;color:var(--grey);text-align:center}
-.fine a{color:var(--gold)}
+.btn.ghost{background:#fff;color:#04045e;box-shadow:inset 0 0 0 1.5px #04045e}
+.btn.ghost:hover{background:#f6f7fc}
+.msg{min-height:1.3em;margin:12px 0 0;font-size:.92rem;color:#b3261e}
+.ok{color:#17734a}
+.classbox{position:relative;margin:6px 0 18px;padding:14px 16px 14px 18px;border-radius:14px;background:#04045e;color:#fff;overflow:hidden}
+.classbox::after{content:"";position:absolute;right:14px;top:14px;width:8px;height:8px;border-radius:50%;background:#f0b84a}
+.classbox b{display:block;font-size:1.1rem;font-weight:600;color:#fff;padding-right:16px}
+.classbox span{display:block;color:#d6d8ff;font-size:.9rem;margin-top:2px}
+.fine{position:relative;margin:18px 0 0;padding-top:14px;font-size:.8rem;color:#6b6d99;text-align:left}
+.fine::before{content:"";position:absolute;left:0;right:10px;top:0;height:1px;background:#d3d5ea}
+.fine::after{content:"";position:absolute;right:0;top:-3.5px;width:8px;height:8px;border-radius:50%;background:#f0b84a}
+.fine a{color:#023ff9}
 .hidden{display:none!important}
+a{color:#023ff9}
+@media(max-width:480px){
+  body{background-size:300px auto,260px auto,100% 100%;background-position:right -130px top -70px,left -140px bottom -70px,0 0;padding-left:12px;padding-right:12px}
+  .card{padding:20px 18px 18px;border-radius:18px}
+  h1{font-size:1.45rem}
+}

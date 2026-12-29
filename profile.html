@@ -6,13 +6,16 @@
 <title>Your profile | Daksh Learning Classroom</title>
 <meta name="theme-color" content="#04045e">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="/logo.png">
+<link rel="icon" type="image/svg+xml" href="/brand/symbol.svg">
+<link rel="alternate icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/card.css">
-<style>.acct{text-align:center;font-size:.9rem;margin:.25rem 0;opacity:.85}.acct b{font-weight:600}.acct a{color:var(--gold,#f5b700)}</style>
+<style>.acct{font-size:.9rem;margin:.25rem 0 .75rem;color:#4d4f86}.acct b{font-weight:600;color:#04045e}.acct a{color:#023ff9}</style>
 </head>
 <body>
 <main class="card">
-  <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
+  <div class="head"><img class="dl-logo full" src="/brand/logo.svg" alt="Daksh Learning" width="132" height="44"><span class="brand">Classroom</span></div>
   <h1 id="title">Tell us about you</h1>
   <p class="center" id="lede">One time only. Your trainer uses this to match you to your college and roll number.</p>
 
@@ -38,7 +41,6 @@
   <div class="fine">Only you and your trainer can see this. <a href="/privacy.html">Privacy policy</a></div>
 </main>
 <script src="/brand.js"></script>
-<script>document.getElementById('logo').src = BRAND.logo;</script>
 <script src="/auth-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth.js"></script>

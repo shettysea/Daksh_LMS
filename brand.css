@@ -1,0 +1,35 @@
+/* Daksh Learning brand layer (Brand guidelines, December 2026).
+   Palette: navy #04045e, blue #023ff9, yellow #f0b84a, white, grey #bcbcbc, black.
+   Navy and white lead, blue supports, yellow is a small highlight.
+   Type: DM Sans only. Headline Medium with tight spacing, subhead SemiBold, body Regular, labels Regular in capitals.
+   Code and formulas keep a monospace font so columns line up.
+   Fonts are served from /brand/fonts (SIL Open Font License, see the .txt files there). */
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/brand/fonts/dm-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/brand/fonts/dm-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A8-20BD,U+2113}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/brand/fonts/dm-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/brand/fonts/dm-sans-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A8-20BD,U+2113}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:600 800;font-display:swap;src:url(/brand/fonts/dm-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+0300-0304,U+0308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:600 800;font-display:swap;src:url(/brand/fonts/dm-sans-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A8-20BD,U+2113}
+@font-face{font-family:'DM Sans';font-style:italic;font-weight:400;font-display:swap;src:url(/brand/fonts/dm-sans-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/brand/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plex Mono';font-style:normal;font-weight:500 800;font-display:swap;src:url(/brand/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}
+
+:root{
+  --navy:#04045e;--blue:#023ff9;--yellow:#f0b84a;--white:#ffffff;--grey:#bcbcbc;--black:#000000;
+  --gold:#f0b84a;
+  --navy-blue:linear-gradient(120deg,#04045e 0%,#04045e 35%,#023ff9 100%);
+  --yellow-white:linear-gradient(135deg,#f0b84a 0%,#ffffff 100%);
+  --white-blue:linear-gradient(160deg,#ffffff 0%,#ffffff 55%,#dfe6ff 100%);
+  --font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --pill:999px;
+}
+
+/* Signature line: a thin navy rule that ends in a yellow dot, as on the kit's posts. */
+.dl-rule{position:relative;height:1px;background:currentColor;margin:0 8px 0 0}
+.dl-rule::after{content:"";position:absolute;right:-8px;top:-3.5px;width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+
+/* Logo lockups. Clear space is a quarter of the symbol's height on every side. */
+.dl-logo{display:block;height:auto;flex:none}
+.dl-logo.full{width:132px;min-width:120px}
+.dl-logo.symbol{width:32px;min-width:24px}

@@ -2,7 +2,9 @@
 // Every request needs a valid Supabase session cookie, except the login page itself.
 import { next } from '@vercel/functions';
 
-const PUBLIC = new Set(['/login.html', '/login', '/auth-config.js', '/auth.js', '/brand.js', '/favicon.ico', '/logo.png', '/privacy.html', '/privacy', '/terms.html', '/terms', '/inapp.js', '/admin', '/trainer']);
+const PUBLIC = new Set(['/login.html', '/login', '/auth-config.js', '/auth.js', '/brand.js', '/brand.css', '/card.css', '/favicon.ico', '/logo.png', '/privacy.html', '/privacy', '/terms.html', '/terms', '/inapp.js', '/admin', '/trainer']);
+// Brand kit files (logos, shapes, fonts, icons) are public so the login page can show them.
+const PUBLIC_DIRS = ['/brand/'];
 const cache = new Map(); // token -> expiry ms (short cache to avoid one auth call per file)
 
 function readCookie(req, name) {
@@ -33,7 +35,7 @@ async function valid(token) {
 
 export default async function middleware(request) {
   const url = new URL(request.url);
-  if (PUBLIC.has(url.pathname)) return next();
+  if (PUBLIC.has(url.pathname) || PUBLIC_DIRS.some(function (d) { return url.pathname.startsWith(d) && url.pathname.indexOf('..') < 0; })) return next();
   if (await valid(readCookie(request, 'dl-token'))) return next();
   const wantsPage = url.pathname === '/' || url.pathname.endsWith('.html') || (request.headers.get('accept') || '').includes('text/html');
   if (wantsPage) {

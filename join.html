@@ -6,13 +6,16 @@
 <title>Join a class | Daksh Learning Classroom</title>
 <meta name="theme-color" content="#04045e">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="/logo.png">
+<link rel="icon" type="image/svg+xml" href="/brand/symbol.svg">
+<link rel="alternate icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/card.css">
 </head>
 <body>
 <!-- Served at /join/CODE (see vercel.json) and /join.html. Keep every path absolute. -->
 <main class="card">
-  <div class="head"><img id="logo" alt="Daksh Learning logo" width="64" height="64"><div class="brand">Daksh Learning</div></div>
+  <div class="head"><img class="dl-logo full" src="/brand/logo.svg" alt="Daksh Learning" width="132" height="44"><span class="brand">Classroom</span></div>
   <h1 id="title">Enter your code</h1>
 
   <div id="loading"><p class="center">Checking your code…</p></div>
@@ -32,7 +35,6 @@
   <div class="fine"><a href="/">Back to the classroom</a></div>
 </main>
 <script src="/brand.js"></script>
-<script>document.getElementById('logo').src = BRAND.logo;</script>
 <script src="/auth-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth.js"></script>
