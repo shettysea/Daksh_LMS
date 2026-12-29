@@ -187,7 +187,7 @@
   /* ---------- notepad with copy (saved in this browser) ---------- */
   LMS.widget('notepad', function (b) {
     var id = uid();
-    var ta = h('textarea', { id: id, 'aria-label': b.title, placeholder: b.placeholder || '' });
+    var ta = h('textarea', { id: id, 'aria-label': b.title, placeholder: b.placeholder || '', rows: b.rows || null });
     ta.value = LMS.store.get().notes[b.id] != null ? LMS.store.get().notes[b.id] : (b.text || '');
     ta.addEventListener('input', function () { LMS.store.update(function (p) { p.notes[b.id] = ta.value; }); });
     var cp = h('button', { class: 'btn small', onClick: function () { LMS.copy(ta.value, cp); } }, 'Copy text');
